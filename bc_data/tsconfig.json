@@ -5,7 +5,8 @@
 		"lib": ["esnext"],
 		"types": ["node"],
 		"checkJs": true,
-		"strict": true
+		"strict": true,
+        "noEmit": true
 	},
 	"include": [
 		"../bc/**/*.d.ts",
