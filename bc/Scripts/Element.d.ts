@@ -211,6 +211,8 @@ declare function ElementPosition(ElementOrID: ElementHelp.ElementOrId, X: number
 declare function ElementPositionFixed(ElementOrID: ElementHelp.ElementOrId | null, X: number, Y: number, W: number, H?: number, anchorPosition?: ElementHelp.AnchorXY): void;
 /**
  * Draws an existing HTML element at a specific position within the document. The element will not be centered on its given coordinates unlike the ElementPosition function.
+ *
+ * Note that usage of {@link ElementPositionFixed} in combination with CSS-based font-size specification is generally recommended over this function.
  * @param {ElementHelp.ElementOrId} ElementOrID - The id of the input tag to (re-)position.
  * @param {number} Font - The size of the font to use.
  * @param {number} X - Starting point of the element on the X axis.
@@ -402,7 +404,7 @@ declare function ElementCreateSearchInput(id: string | null, dataCallback: (sear
  */
 declare var ElementButton: {
     /**
-     * private
+     * @private
      * @readonly
      */
     _TooltipPositions: Readonly<{
@@ -412,7 +414,7 @@ declare var ElementButton: {
         bottom: "button-tooltip-bottom";
     }>;
     /**
-     * private
+     * @private
      * @readonly
      */
     _LabelPositions: Readonly<{
@@ -422,9 +424,17 @@ declare var ElementButton: {
         left: "button-label-left";
         right: "button-label-right";
     }>;
-    _KeyDown(this: HTMLButtonElement, ev: KeyboardEvent): void;
-    _KeyUp(this: HTMLButtonElement, ev: KeyboardEvent): void;
-    _GetClickTouchListeners(): {
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: KeyboardEvent) => void}
+     */
+    _KeyDown: (this: HTMLButtonElement, ev: KeyboardEvent) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: KeyboardEvent) => void}
+     */
+    _KeyUp: (this: HTMLButtonElement, ev: KeyboardEvent) => void;
+    _GetClickTouchListeners: () => {
         click: (this: HTMLButtonElement, ev: PointerEvent) => void;
         touchend: (this: HTMLButtonElement, ev: TouchEvent) => void;
         touchmove: (this: HTMLButtonElement, ev: TouchEvent) => void;
@@ -442,61 +452,85 @@ declare var ElementButton: {
      * @returns {Generator<Element, void>}
      */
     _QueryDFS: (root: Element, query: string, filter: (el: Element) => boolean) => Generator<Element, void>;
-    _ClickRadio(this: HTMLButtonElement, ev: Event): void;
-    _ClickSpin(this: HTMLButtonElement, ev: PointerEvent): void;
-    _KeyDownSpin(this: HTMLButtonElement, ev: KeyboardEvent): void;
+    /**
+     * Click event listener for radio buttons.
+     * @see https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/radio_role
+     * @see https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/menuitemradio_role
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickRadio: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * Click event listener for spin buttons.
+     * @see https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/spinbutton_role
+     * @private
+     * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+     */
+    _ClickSpin: (this: HTMLButtonElement, ev: PointerEvent) => void;
+    /**
+     * Keydown event listener for spin buttons.
+     * @see https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/spinbutton_role
+     * @private
+     * @type {(this: HTMLButtonElement, ev: KeyboardEvent) => void}
+     */
+    _KeyDownSpin: (this: HTMLButtonElement, ev: KeyboardEvent) => void;
     /**
      * @this {HTMLElement}
      * @param {KeyboardEvent} ev
      */
-    _KeyDownRadio(this: HTMLElement, ev: KeyboardEvent): void;
-    _ClickCheckbox(this: HTMLButtonElement, ev: Event): void;
+    _KeyDownRadio: (this: HTMLElement, ev: KeyboardEvent) => void;
     /**
-     * private
+     * Click event listener for checkbox buttons.
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickCheckbox: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
      * @param {string} id
      * @param {string} [img]
      * @param {null | string} [imgColor]
      * @param {Omit<HTMLOptions<"img" | "div">, "tag">} [options]
      * @returns {HTMLImageElement | HTMLDivElement | null}
      */
-    _ParseImage(id: string, img?: string, imgColor?: null | string, options?: Omit<HTMLOptions<"img" | "div">, "tag">): HTMLImageElement | HTMLDivElement | null;
+    _ParseImage: (id: string, img?: string, imgColor?: null | string, options?: Omit<HTMLOptions<"img" | "div">, "tag">) => HTMLImageElement | HTMLDivElement | null;
     /**
-     * private
+     * @private
      * @param {string} id
      * @param {ElementButton.StaticNode} [label]
      * @param {"top" | "center" | "bottom" | "left" | "right"} [position]
      * @param {Omit<HTMLOptions<"span">, "tag">} [options]
      * @returns {null | HTMLSpanElement}
      */
-    _ParseLabel(id: string, label?: ElementButton.StaticNode, position?: "top" | "center" | "bottom" | "left" | "right", options?: Omit<HTMLOptions<"span">, "tag">): null | HTMLSpanElement;
+    _ParseLabel: (id: string, label?: ElementButton.StaticNode, position?: "top" | "center" | "bottom" | "left" | "right", options?: Omit<HTMLOptions<"span">, "tag">) => null | HTMLSpanElement;
     /**
      * Parse the passed icon list, returning its corresponding `<img>` grid and tooltip if non-empty
      * @param {string} id - The ID of the parent element
      * @param {readonly (InventoryIcon | ElementButton.CustomIcon | null | undefined)[]} [icons] - The (optional) list of icons
      * @returns {null | { iconGrid: HTMLDivElement, tooltip: [HTMLSpanElement, HTMLElement] }} - `null` if the provided icon list is empty and otherwise an object containing the icon grid and a icon-specific tooltip
      */
-    _ParseIcons(id: string, icons?: readonly (InventoryIcon | ElementButton.CustomIcon | null | undefined)[]): null | {
+    _ParseIcons: (id: string, icons?: readonly (InventoryIcon | ElementButton.CustomIcon | null | undefined)[]) => null | {
         iconGrid: HTMLDivElement;
         tooltip: [HTMLSpanElement, HTMLElement];
     };
     /**
-     * private
+     * @private
      * @param {string} id
      * @param {"left" | "right" | "top" | "bottom"} [position]
      * @param {readonly (null | undefined | string | Node | HTMLOptions<any>)[]} [children]
      * @param {Omit<HTMLOptions<"div">, "tag">} [options]
      * @returns {null | HTMLDivElement}
      */
-    _ParseTooltip(id: string, position?: "left" | "right" | "top" | "bottom", children?: readonly (null | undefined | string | Node | HTMLOptions<any>)[], options?: Omit<HTMLOptions<"div">, "tag">): null | HTMLDivElement;
+    _ParseTooltip: (id: string, position?: "left" | "right" | "top" | "bottom", children?: readonly (null | undefined | string | Node | HTMLOptions<any>)[], options?: Omit<HTMLOptions<"div">, "tag">) => null | HTMLDivElement;
     /**
      * Set the `[role]` attribute of the passed button
      * @param {HTMLButtonElement} button
      * @param {null | ElementButton.Options["role"]} role
      * @param {null | { force?: boolean }} options
      */
-    SetRole(button: HTMLButtonElement, role: null | ElementButton.Options["role"], options?: null | {
+    SetRole: (button: HTMLButtonElement, role: null | ElementButton.Options["role"], options?: null | {
         force?: boolean;
-    }): void;
+    }) => void;
     /**
      * Create a generic button.
      * @param {null | string} id - The ID of the to-be created search button
@@ -505,7 +539,7 @@ declare var ElementButton: {
      * @param {Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>} [htmlOptions] - Additional low-level {@link ElementCreate} options to-be applied to the either the button or tooltip
      * @returns {HTMLButtonElement} - The created button
      */
-    Create(id: null | string, onClick: null | ((this: HTMLButtonElement, ev: PointerEvent) => any), options?: null | ElementButton.Options, htmlOptions?: Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>): HTMLButtonElement;
+    Create: (id: null | string, onClick: null | ((this: HTMLButtonElement, ev: PointerEvent) => any), options?: null | ElementButton.Options, htmlOptions?: Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>) => HTMLButtonElement;
     /**
      * Create a button for an asset or item, including image, label and icons.
      * @param {string | null} idPrefix - The ID of the to-be created search button
@@ -516,12 +550,12 @@ declare var ElementButton: {
      * @param {null | Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>} htmlOptions - Additional low-level {@link ElementCreate} options to-be applied to the either the button or tooltip
      * @returns {HTMLButtonElement} - The created button
      */
-    CreateForAsset(idPrefix: string | null, asset: Asset | Item, C: null | Character, onClick: null | ((this: HTMLButtonElement, ev: PointerEvent) => any), options?: null | ElementButton.Options, htmlOptions?: null | Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>): HTMLButtonElement;
+    CreateForAsset: (idPrefix: string | null, asset: Asset | Item, C: null | Character, onClick: null | ((this: HTMLButtonElement, ev: PointerEvent) => any), options?: null | ElementButton.Options, htmlOptions?: null | Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>) => HTMLButtonElement;
     /**
      * @param {CraftingPartialItem} craft
      * @returns {HTMLElement[]}
      */
-    CreateCraftTooltipContent(craft: CraftingPartialItem): HTMLElement[];
+    CreateCraftTooltipContent: (craft: CraftingPartialItem) => HTMLElement[];
     /**
      * Create a button for an activity, including image, label and icons.
      * @param {string | null} idPrefix - The ID of the to-be created search button
@@ -532,7 +566,7 @@ declare var ElementButton: {
      * @param {null | Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>} htmlOptions - Additional low-level {@link ElementCreate} options to-be applied to the either the button or tooltip
      * @returns {HTMLButtonElement} - The created button
      */
-    CreateForActivity(idPrefix: string | null, activity: ItemActivity, C: Character, onClick: (this: HTMLButtonElement, ev: PointerEvent) => any, options?: null | ElementButton.Options, htmlOptions?: null | Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>): HTMLButtonElement;
+    CreateForActivity: (idPrefix: string | null, activity: ItemActivity, C: Character, onClick: (this: HTMLButtonElement, ev: PointerEvent) => any, options?: null | ElementButton.Options, htmlOptions?: null | Partial<Record<"button" | "tooltip" | "img" | "label", Omit<HTMLOptions<any>, "tag">>>) => HTMLButtonElement;
     /**
      * Reload the icons of the passed {@link ElementButton.CreateForAsset} button based on the items & characters current state.
      * @param {HTMLButtonElement} button - The button in question
@@ -540,7 +574,7 @@ declare var ElementButton: {
      * @param {null | Character} C - The character wearing the asset/item (if any)
      * @returns {boolean} - Whether the icons were updated or not
      */
-    ReloadAssetIcons(button: HTMLButtonElement, asset: Asset | Item, C: null | Character): boolean;
+    ReloadAssetIcons: (button: HTMLButtonElement, asset: Asset | Item, C: null | Character) => boolean;
     /**
      * Set the src of the button's image (`.button-image`).
      *
@@ -549,7 +583,7 @@ declare var ElementButton: {
      * @param {string} src The new image source
      * @returns {null | HTMLElement} The updated `.button-image` element or null if it cannot be found
      */
-    SetImage(button: ElementHelp.ElementOrId, src: string): null | HTMLElement;
+    SetImage: (button: ElementHelp.ElementOrId, src: string) => null | HTMLElement;
     /**
      * Get the src of the button's image (`.button-image`).
      *
@@ -557,7 +591,7 @@ declare var ElementButton: {
      * @param {ElementHelp.ElementOrId} button The button in question  (`.button`) or its image  (`.button-image`). May be specified either as an element or its ID.
      * @returns {null | string} The src of the `.button-image` represented in a {@link HTMLImageElement.src}-compatible format or null if it cannot be found/is empty.
      */
-    GetImage(button: ElementHelp.ElementOrId): null | string;
+    GetImage: (button: ElementHelp.ElementOrId) => null | string;
 };
 /**
  * Namespace for constructing menu bars
@@ -565,25 +599,25 @@ declare var ElementButton: {
  */
 declare var ElementMenu: {
     /**
-     * private
+     * @private
      * @type {WeakMap<Element, MutationObserver>}
      */
     _observers: WeakMap<Element, MutationObserver>;
     /**
-     * private
+     * @private
      * @satisfies {MutationCallback}
      * @param {readonly { addedNodes: (readonly Node[]) | NodeList, target: Node }[]} mutationList
      */
-    _osbserverCallback(mutationList: readonly {
+    _osbserverCallback: (mutationList: readonly {
         addedNodes: (readonly Node[]) | NodeList;
         target: Node;
-    }[]): void;
+    }[]) => void;
     /**
      * KeyDown event listener that implements menubar-style keyboard navigation
      * @this {HTMLElement}
      * @param {KeyboardEvent} ev
      */
-    _KeyDown(this: HTMLElement, ev: KeyboardEvent): void;
+    _KeyDown: (this: HTMLElement, ev: KeyboardEvent) => void;
     /**
      * Construct a menubar of button elements
      * @example
@@ -609,30 +643,34 @@ declare var ElementMenu: {
      * @param {null | Partial<Record<"menu", Omit<HTMLOptions<any>, "tag">>>} [htmlOptions] - Additional {@link ElementCreate} options to-be applied to the respective (child) element
      * @returns {HTMLDivElement} - The menu
      */
-    Create(id: string | null, menuItems: readonly (string | Node | HTMLOptionsUnion)[], options?: {
+    Create: (id: string | null, menuItems: readonly (string | Node | HTMLOptionsUnion)[], options?: {
         direction?: "ltr" | "rtl";
         role?: "menubar" | "menu";
-    }, htmlOptions?: null | Partial<Record<"menu", Omit<HTMLOptions<any>, "tag">>>): HTMLDivElement;
+    }, htmlOptions?: null | Partial<Record<"menu", Omit<HTMLOptions<any>, "tag">>>) => HTMLDivElement;
     /**
      * Append a menuitem to the passed menubar
      * @param {HTMLElement} menu - The menubar
      * @param {readonly HTMLElement[]} menuitems - The to-be prepended menuitem
      * @deprecated - Fully equivalent to {@link HTMLElement.append}
      */
-    AppendButton(menu: HTMLElement, ...menuitems: readonly HTMLElement[]): void;
+    AppendButton: (menu: HTMLElement, ...menuitems: readonly HTMLElement[]) => void;
     /**
      * Prepend a menuitem to the passed menubar
      * @param {HTMLElement} menu - The menubar
      * @param {readonly HTMLElement[]} menuitems - The to-be prepended menuitem
      * @deprecated - Fully equivalent to {@link HTMLElement.prepend}
      */
-    PrependItem(menu: HTMLElement, ...menuitems: readonly HTMLElement[]): void;
+    PrependItem: (menu: HTMLElement, ...menuitems: readonly HTMLElement[]) => void;
 };
 /**
  * Namespace for creating DOM checkboxes.
  */
 declare var ElementCheckbox: {
-    _change(this: HTMLInputElement, ev: Event): void;
+    /**
+     * @private
+     * @type {(this: HTMLInputElement, ev: Event) => void}
+     */
+    _change: (this: HTMLInputElement, ev: Event) => void;
     /**
      * Construct and return a DOM checkbox element (`<input type="checkbox">`)
      * @param {null | string} [id] - The ID of the element, or `null` if one must be assigned automatically
@@ -641,7 +679,7 @@ declare var ElementCheckbox: {
      * @param {null | Partial<Record<"checkbox", Omit<HTMLOptions<any>, "tag">>>} [htmlOptions] - Additional {@link ElementCreate} options to-be applied to the respective (child) element
      * @returns {HTMLInputElement}
      */
-    Create(id?: null | string, onChange?: null | ((this: HTMLInputElement, ev: Event) => any), options?: null | ElementCheckbox.Options, htmlOptions?: null | Partial<Record<"checkbox", Omit<HTMLOptions<any>, "tag">>>): HTMLInputElement;
+    Create: (id?: null | string, onChange?: null | ((this: HTMLInputElement, ev: Event) => any), options?: null | ElementCheckbox.Options, htmlOptions?: null | Partial<Record<"checkbox", Omit<HTMLOptions<any>, "tag">>>) => HTMLInputElement;
     /**
      * Construct and return a DOM pair of checkbox and label elements
      * @example
@@ -656,7 +694,7 @@ declare var ElementCheckbox: {
      * @param {null | Partial<Record<"checkbox" | "label" | "container", Omit<HTMLOptions<any>, "tag">>>} htmlOptions - Additional {@link ElementCreate} options to-be applied to the respective (child) element
      * @returns {HTMLLabelElement}
      */
-    CreateLabelled(id: null | string | undefined, label: string | Node | HTMLOptionsUnion, onChange?: null | ((this: HTMLInputElement, ev: Event) => any), options?: null | ElementCheckbox.LabelOptions, htmlOptions?: null | Partial<Record<"checkbox" | "label" | "container", Omit<HTMLOptions<any>, "tag">>>): HTMLLabelElement;
+    CreateLabelled: (id: null | string | undefined, label: string | Node | HTMLOptionsUnion, onChange?: null | ((this: HTMLInputElement, ev: Event) => any), options?: null | ElementCheckbox.LabelOptions, htmlOptions?: null | Partial<Record<"checkbox" | "label" | "container", Omit<HTMLOptions<any>, "tag">>>) => HTMLLabelElement;
 };
 /**
  * Namespace for creating text-based elements
@@ -668,9 +706,9 @@ declare var ElementText: {
      * @param {{ describes?: string | HTMLElement } | undefined} opts
      * @returns {HTMLParagraphElement}
      */
-    CreateNote(contents: string, opts?: {
+    CreateNote: (contents: string, opts?: {
         describes?: string | HTMLElement;
-    } | undefined): HTMLParagraphElement;
+    } | undefined) => HTMLParagraphElement;
     /**
      * Creates a hint button with a tooltip
      * @param {string | null} id
@@ -678,7 +716,7 @@ declare var ElementText: {
      * @param {"left" | "right" | "top" | "bottom"} [tooltipPosition]
      * @returns {HTMLButtonElement}
      */
-    CreateHint(id: string | null, tooltip: string, tooltipPosition?: "left" | "right" | "top" | "bottom"): HTMLButtonElement;
+    CreateHint: (id: string | null, tooltip: string, tooltipPosition?: "left" | "right" | "top" | "bottom") => HTMLButtonElement;
 };
 /**
  * Returns the element's document- or shadow-root.
@@ -748,7 +786,7 @@ declare function ElementSetSize(elementOrId: ElementHelp.ElementOrId, width?: nu
 /**
  * Sets the font size of an element scaled relative to the smaller canvas dimension.
  * @param {ElementHelp.ElementOrId} elementOrId
- * @param {number | 'auto'} targetFontSize
+ * @param {number | 'auto'} [targetFontSize] The target font size (px units) as to be scaled by the canvas size. `"auto"` is equivalent to `40`.
  */
 declare function ElementSetFontSize(elementOrId: ElementHelp.ElementOrId, targetFontSize?: number | 'auto'): void;
 /** A namespace for adding touch-based swiping behavior to elements */
@@ -803,19 +841,20 @@ declare var ElementDOMScreen: {
      * </div>
      * @param {string} id - The ID of the screen
      * @param {null | ElementDOMScreen.TemplateOptions} options - Further customization options
+     * @param {null | Partial<Record<"shadowRoot" | "screen" | "mainContainer" | "center" | "left" | "right" | "header" | "heading" | "hgroup" | "menubar", Omit<HTMLOptions<any>, "tag">>>} [htmlOptions] - Additional low-level {@link ElementCreate} options to-be applied to the either the button or tooltip
      * @returns {HTMLDivElement} - The newly created DOM screen
      */
-    getTemplate(id: string, options?: null | ElementDOMScreen.TemplateOptions): HTMLDivElement;
+    getTemplate(id: string, options?: null | ElementDOMScreen.TemplateOptions, htmlOptions?: null | Partial<Record<"shadowRoot" | "screen" | "mainContainer" | "center" | "left" | "right" | "header" | "heading" | "hgroup" | "menubar", Omit<HTMLOptions<any>, "tag">>>): HTMLDivElement;
     /**
      * A weakmap mapping `[role='status']` elements to their respective {@link setTimeout} IDs.
      * See {@link ElementDOMScreen.SetStatus}
-     * private
+     * @private
      * @type {WeakMap<Element, number>}
      */
     _statusIDMap: WeakMap<Element, number>;
     /**
      * Timer handler for {@link ElementDOMScreen.SetStatus}
-     * private
+     * @private
      * @satisfies {TimerHandler}
      * @param {Element} headingElem The screen's `h1` element
      * @param {Element} statusElem The screen's `[role='status']` element
@@ -848,7 +887,7 @@ declare var ElementInput: {
     /**
      * DOM tag for each supported control.
      * Textarea is the only non-input; extend {@link ElementInput.TagFor} when that changes.
-     * private
+     * @private
      * @type {Readonly<{ [T in ElementInput.KnownType]: ElementInput.TagFor<T> }>}
      */
     _tags: Readonly<{ [T in ElementInput.KnownType]: ElementInput.TagFor<T>; }>;
@@ -904,7 +943,7 @@ declare var ElementUnpackIDs: {
      * @param {null | ElementUnpackIDs.Options<T>} [options] Further options
      * @returns {T[]} The list of elements (may or may not be shorter than the ID list)
      */
-    fromList<T extends HTMLElement = HTMLElement>(list: readonly string[], options?: null | ElementUnpackIDs.Options<T>): T[];
+    fromList: <T extends HTMLElement = HTMLElement>(list: readonly string[], options?: null | ElementUnpackIDs.Options<T>) => T[];
     /**
      * Convert a space-separated stringified ID list into their corresponding elements.
      * @template {HTMLElement} [T=HTMLElement]
@@ -912,7 +951,7 @@ declare var ElementUnpackIDs: {
      * @param {null | ElementUnpackIDs.Options<T>} [options] Further options
      * @returns {T[]} The list of elements (may or may not be shorter than the ID list)
      */
-    fromString<T extends HTMLElement = HTMLElement>(string: string, options?: null | ElementUnpackIDs.Options<T>): T[];
+    fromString: <T extends HTMLElement = HTMLElement>(string: string, options?: null | ElementUnpackIDs.Options<T>) => T[];
     /**
      * Grab an attribute containing a space-separated stringified ID list and convert them into their corresponding elements.
      * @template {HTMLElement} [T=HTMLElement]
@@ -921,7 +960,7 @@ declare var ElementUnpackIDs: {
      * @param {null | Exclude<ElementUnpackIDs.Options<T>, "root">} [options] Further options
      * @returns {T[]} The list of elements (may or may not be shorter than the ID list)
      */
-    fromAttribute<T extends HTMLElement = HTMLElement>(element: Element, attrName: string, options?: null | Exclude<ElementUnpackIDs.Options<T>, "root">): T[];
+    fromAttribute: <T extends HTMLElement = HTMLElement>(element: Element, attrName: string, options?: null | Exclude<ElementUnpackIDs.Options<T>, "root">) => T[];
 };
 /** Namespace with helpers for highlighting elements based on search queries */
 declare var ElementSearchQuery: {
@@ -933,22 +972,22 @@ declare var ElementSearchQuery: {
      * @param {null | ElementSearchQuery.Options} [options] Further options
      * @returns {T[]} The matched elements
      */
-    highlight<T extends Element>(elements: (readonly T[]) | NodeListOf<T>, query: string, options?: null | ElementSearchQuery.Options): T[];
+    highlight: <T extends Element>(elements: (readonly T[]) | NodeListOf<T>, query: string, options?: null | ElementSearchQuery.Options) => T[];
     /**
      * Clear all query matches from the passed elements. Equivalent to passing an empty string query to {@link highlight}.
      * @template {Element} T The list of to-be elements whose textContent is to be matched
      * @param {(readonly T[]) | NodeListOf<T>} elements
      * @returns {T[]} The matched elements
      */
-    clear<T extends Element>(elements: (readonly T[]) | NodeListOf<T>): T[];
+    clear: <T extends Element>(elements: (readonly T[]) | NodeListOf<T>) => T[];
     /**
-     * private
+     * @private
      * @param {string} textContent
      * @param {RegExp} pattern
      * @param {ElementSearchQuery.Options} options
      * @returns {{ match: boolean, innerHTML: string }}
      */
-    _getInnerHTML(textContent: string, pattern: RegExp, options: ElementSearchQuery.Options): {
+    _getInnerHTML: (textContent: string, pattern: RegExp, options: ElementSearchQuery.Options) => {
         match: boolean;
         innerHTML: string;
     };
@@ -962,10 +1001,10 @@ declare class HTMLColorTintElement extends HTMLElement {
     /** @type {null | ElementInternals} */
     internals_: null | ElementInternals;
     /**
-     * private
+     * @private
      * @type {null | string}
      */
-    _pressedOldValue: null | string;
+    private _pressedOldValue;
     constructor();
     connectedCallback(): void;
     /**
@@ -1027,10 +1066,10 @@ declare class HTMLColorTintElement extends HTMLElement {
      */
     defaultValue: string;
     /**
-     * private
+     * @private
      * @type {Readonly<HSVColor>}
      */
-    _value: Readonly<HSVColor>;
+    private _value;
     /**
      * Get or set the color {@link value} via an object with [HSV](https://en.wikipedia.org/wiki/HSL_and_HSV) color values.
      * All HSV values are expected to be normalized to the `[0, 1]` range.
@@ -1056,20 +1095,17 @@ declare class HTMLColorTintElement extends HTMLElement {
     set name(value: string);
     /**
      * Set the position the knob
-     * private
+     * @private
      * @param {number} left - The relative left position on a scale of 0-100
      * @param {number} top - The relative top position on a scale of 0-100
      */
-    _setKnobPosition(left: number, top: number): void;
+    private _setKnobPosition;
     /**
      * Get the position the knob
-     * private
+     * @private
      * @returns {{ left: number, top: number }} - The position of the knob on a scale of 0-100
      */
-    _getKnobPosition(): {
-        left: number;
-        top: number;
-    };
+    private _getKnobPosition;
 }
 /**
  * Sets an element's text content, skipping the write when it already matches.

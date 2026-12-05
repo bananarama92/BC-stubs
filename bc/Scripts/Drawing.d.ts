@@ -126,17 +126,22 @@ declare function DrawArousalThermometer(X: number, Y: number, Zoom: number, Prog
  * @returns {void} - Nothing
  */
 declare function DrawArousalMeter(C: Character, X: number, Y: number, Zoom: number): void;
+declare function DrawCharacter(C: Character, X: number, Y: number, Zoom: number, options?: DrawCharacterOptions): void;
+declare function DrawCharacter(C: Character, X: number, Y: number, Zoom: number, IsHeightResizeAllowed?: boolean, DestCanvas?: CanvasRenderingContext2D): void;
 /**
- * Refreshes the character if not all images are loaded and draw the character canvas on the main game screen
- * @param {Character} C - Character to draw
- * @param {number} X - Position of the character on the X axis
- * @param {number} Y - Position of the character on the Y axis
- * @param {number} Zoom - Zoom factor
- * @param {boolean} [IsHeightResizeAllowed=true] - Whether or not the settings allow for the height modifier to be applied
- * @param {CanvasRenderingContext2D} [DrawCanvas] - The canvas to draw to; If undefined `MainCanvas` is used
- * @returns {void} - Nothing
+ * Draw the character's name
+ * @param {Character} C
+ * @param {number} X
+ * @param {number} Y
+ * @param {number} Zoom
+ * @param {object} [options]
+ * @param {CanvasRenderingContext2D} [options.destCanvas]
+ * @param {number} [options.fontSizeZoom]
  */
-declare function DrawCharacter(C: Character, X: number, Y: number, Zoom: number, IsHeightResizeAllowed?: boolean, DrawCanvas?: CanvasRenderingContext2D): void;
+declare function DrawCharacterName(C: Character, X: number, Y: number, Zoom: number, options?: {
+    destCanvas?: CanvasRenderingContext2D;
+    fontSizeZoom?: number;
+}): void;
 /**
  * Draws an asset group zone outline over the character
  * @param {Character} C - Character for which to draw the zone
@@ -513,7 +518,7 @@ declare var DrawSkipVFX: {
     /**
      * The list of registered callbacks; see {@link DrawSkipVFX.evaluate}.
      * @readonly
-     * private
+     * @private
      * @type {ScreenCheckCallback[]}
      */
     _list: ScreenCheckCallback[];
@@ -521,14 +526,14 @@ declare var DrawSkipVFX: {
      * Register either a function or a module and/or screen name for which VFX drawing must be skipped
      * @param {(PartialScreenSpecifier | ScreenCheckCallback)[]} args The to-be registered functions/screen-/module names
      */
-    register(...args: (PartialScreenSpecifier | ScreenCheckCallback)[]): void;
+    register: (...args: (PartialScreenSpecifier | ScreenCheckCallback)[]) => void;
     /**
      * Evaluate whether VFX drawing must be skipped for the passed module and screen
      * @param {ModuleType} module The module
      * @param {ScreenName} screen The screen within the module
      * @returns {boolean} Whether VFX drawing must be skipped
      */
-    evaluate(module: ModuleType, screen: ScreenName): boolean;
+    evaluate: (module: ModuleType, screen: ScreenName) => boolean;
 };
 /**
  * Constantly looping draw process. Draws beeps, handles the screen size, handles the current blindfold state and draws the current screen.

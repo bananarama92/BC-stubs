@@ -97,7 +97,7 @@ declare function AssetAdd(Group: AssetGroup, AssetDef: AssetDefinition, Extended
  * @param {Partial<Pick<Asset, "AllowActivePose" | "SetPose" | "Prerequisite" | "Effect">>} asset The asset or any other object with the expected asset interface subset
  * @returns {{ Prerequisite?: AssetPrerequisite[], AllowActivePose?: AssetPoseName[], SetPose?: AssetPoseName[] }} The newly generated prerequisites
  */
-declare function AssetParsePosePrerequisite({ SetPose, AllowActivePose, Effect, Prerequisite }: Partial<Pick<Asset, "AllowActivePose" | "SetPose" | "Prerequisite" | "Effect">>): {
+declare function AssetParsePosePrerequisite({ SetPose, AllowActivePose, Effect, Prerequisite, }: Partial<Pick<Asset, "AllowActivePose" | "SetPose" | "Prerequisite" | "Effect">>): {
     Prerequisite?: AssetPrerequisite[];
     AllowActivePose?: AssetPoseName[];
     SetPose?: AssetPoseName[];
@@ -122,11 +122,11 @@ declare var AssetResolveCopyConfig: {
      * The buygroup's name will either be extracted from the configs if present, or alternatively use the `Name` of the top-most config.
      * @param {readonly { BuyGroup?: string, Value?: number, Name?: string }[]} configList
      */
-    _AssignBuyGroup(configList: readonly {
+    _AssignBuyGroup: (configList: readonly {
         BuyGroup?: string;
         Value?: number;
         Name?: string;
-    }[]): void;
+    }[]) => void;
     /**
      * Merge the passed config with all it's to-be copied super configs (per its `CopyConfig` settings)
      * @template {{ CopyConfig?: { GroupName?: AssetGroupName, AssetName: AssetName }, BuyGroup?: string, Value?: number, Name?: string }} T
@@ -139,7 +139,7 @@ declare var AssetResolveCopyConfig: {
      * @param {boolean} setBuyGroup - Whether to automatically assign a buygroup to the config and, if required, all `CopyConfig`-referenced super configs
      * @returns {null | T} - The original config merged with its to-be copied super configs. Returns `null` if an error is encountered.
      */
-    _Resolve<T extends {
+    _Resolve: <T extends {
         CopyConfig?: {
             GroupName?: AssetGroupName;
             AssetName: AssetName;
@@ -147,8 +147,12 @@ declare var AssetResolveCopyConfig: {
         BuyGroup?: string;
         Value?: number;
         Name?: string;
-    }>(config: T, assetName: AssetName, groupName: AssetGroupName, configRecord: Partial<Record<AssetGroupName, Partial<Record<AssetName, T>>>>, configType: string, configValidator?: null | AssetCopyConfigValidator<T>, setBuyGroup?: boolean): null | T;
-    _ExtendedValidator(config: ModularItemConfig | NoArchItemConfig | TextItemConfig | TypedItemConfig | VariableHeightConfig | VibratingItemConfig, superConfig: ModularItemConfig | NoArchItemConfig | TextItemConfig | TypedItemConfig | VariableHeightConfig | VibratingItemConfig, key: string, superKey: string): boolean;
+    }>(config: T, assetName: AssetName, groupName: AssetGroupName, configRecord: Partial<Record<AssetGroupName, Partial<Record<AssetName, T>>>>, configType: string, configValidator?: null | AssetCopyConfigValidator<T>, setBuyGroup?: boolean) => null | T;
+    /**
+     * Validator for extended item configs
+     * @type {AssetCopyConfigValidator<AssetArchetypeConfig>}
+     */
+    _ExtendedValidator: AssetCopyConfigValidator<AssetArchetypeConfig>;
     /**
      * Construct the items asset config, merging via {@link AssetDefinition.CopyConfig} if required.
      * @param {AssetDefinition} assetDef - The asset definition
@@ -157,7 +161,7 @@ declare var AssetResolveCopyConfig: {
      * @returns {null | AssetDefinition} - The oiginally passed base item configuration.
      * Returns `null` insstead if an error was encountered.
      */
-    AssetDefinition(assetDef: AssetDefinition, groupName: AssetGroupName, assetRecord: Partial<Record<AssetGroupName, Record<AssetName, AssetDefinition>>>): null | AssetDefinition;
+    AssetDefinition: (assetDef: AssetDefinition, groupName: AssetGroupName, assetRecord: Partial<Record<AssetGroupName, Record<AssetName, AssetDefinition>>>) => null | AssetDefinition;
     /**
      * Construct the items extended item config, merging via {@link AssetArchetypeConfig.CopyConfig} if required.
      * @param {Asset} asset - The asset to configure
@@ -166,7 +170,7 @@ declare var AssetResolveCopyConfig: {
      * @returns {null | AssetArchetypeConfig} - The oiginally passed base item configuration.
      * Returns `null` instead if an error was encountered.
      */
-    ExtendedItemConfig(asset: Asset, config: AssetArchetypeConfig, extendedConfig: ExtendedItemMainConfig): null | AssetArchetypeConfig;
+    ExtendedItemConfig: (asset: Asset, config: AssetArchetypeConfig, extendedConfig: ExtendedItemMainConfig) => null | AssetArchetypeConfig;
 };
 /**
  * Constructs extended item functions for an asset, if extended item configuration exists for the asset.
@@ -375,11 +379,12 @@ declare const AssetStringsPath = "Assets/AssetStrings.csv";
  */
 declare function AssetTextGet(msg: string): string;
 /**
- * Validates that the InventoryID is setup properly in the Female3DCG assets
- * Launched each time the game is started for assets maker to apply corrections
- * Outputs all possible errors in the console log, it runs aynscronious
+ * Validates that the InventoryID is setup properly in the Female3DCG assets.
+ * Launched each time the game is started for assets maker to apply corrections.
+ * @param {boolean} [debugHoles] When set, also compare unused IDs from 100 through the highest allocated InventoryID against the known gaps. Defaults to false.
+ * @returns {string[]} Messages describing each problem. Empty when every ID is valid.
  */
-declare function AssetInventoryIDValidate(): Promise<void>;
+declare function AssetInventoryIDValidate(debugHoles?: boolean): string[];
 declare function AssetLoadCheckActivities(): void;
 /**
  * Returns the complete list of character-appropriate assets

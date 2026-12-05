@@ -42,4 +42,3 @@ declare function RelogKeyDown(event: KeyboardEvent): boolean;
  * @type {ScreenExitHandler}
  */
 declare function RelogExit(): void;
-declare function RelogResize(): void;

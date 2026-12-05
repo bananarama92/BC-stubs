@@ -35,12 +35,17 @@ declare function ItemModulePunishCheck(C: Character, item: Item, shockCooldown: 
  */
 declare var AppearanceItem: {
     /**
+     * @private
+     * @type {Readonly<ProxyHandler<Item>>}
+     */
+    _proxyHandler: Readonly<ProxyHandler<Item>>;
+    /**
      * Construct an item from the passed asset
      * @param {Asset} asset The asset in question
      * @param {null | Item.Options} options Further options
      * @returns {Item} The new item
      */
-    fromAsset(asset: Asset, options?: null | Item.Options): Item;
+    fromAsset: (asset: Asset, options?: null | Item.Options) => Item;
     /**
      * Construct an item from the passed group- and asset names
      * @param {AssetGroupName} groupName The asset's group name
@@ -48,7 +53,7 @@ declare var AppearanceItem: {
      * @param {null | Item.Options} options Further options
      * @returns {null | Item} The new item or `null` if no matching asset can be found
      */
-    fromName(groupName: AssetGroupName, assetName: AssetName, options?: null | Item.Options): null | Item;
+    fromName: (groupName: AssetGroupName, assetName: AssetName, options?: null | Item.Options) => null | Item;
 };
 /**
  * Dummy character for {@link ItemPropertiesDecompress} validation.

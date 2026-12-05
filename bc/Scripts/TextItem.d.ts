@@ -47,23 +47,23 @@ declare const TextItem: {
      * @param {boolean} log - Whether to log `Init()`-initialized property updates to the console
      * @returns {boolean} Whether properties were updated or not
      */
-    Init({ asset, font, baselineProperty, maxLength }: TextItemData, C: Character, item: Item, push?: boolean, refresh?: boolean, log?: boolean): boolean;
+    Init: ({ asset, font, baselineProperty, maxLength }: TextItemData, C: Character, item: Item, push?: boolean, refresh?: boolean, log?: boolean) => boolean;
     /**
      * Load function for items with text input fields.
      * @param {TextItemData} data
      */
-    Load(data: TextItemData): void;
+    Load: (data: TextItemData) => void;
     /**
      * Draw handler for extended item screens with text input fields.
      * @param {TextItemData} data - The items extended item data
      */
-    Draw(data: TextItemData): void;
+    Draw: (data: TextItemData) => void;
     /**
      * Exit function for items with text input fields.
      * @param {TextItemData} data - The items extended item data
      * @param {boolean} publishAction - Whether
      */
-    Exit(data: TextItemData, publishAction?: boolean): void;
+    Exit: (data: TextItemData, publishAction?: boolean) => void;
     /**
      * PublishAction function for items with text input fields.
      * @param {TextItemData} data - The items extended item data
@@ -72,7 +72,7 @@ declare const TextItem: {
      * @param {TextItemOption} newOption
      * @param {TextItemOption} previousOption
      */
-    PublishAction(data: TextItemData, C: Character, item: Item, newOption: TextItemOption, previousOption: TextItemOption): void;
+    PublishAction: (data: TextItemData, C: Character, item: Item, newOption: TextItemOption, previousOption: TextItemOption) => void;
     /**
      * Usage AfterDraw: (...args) => TextItem.GenericTextDrawHook(...args, {Width: 128, Height: 128, XOffset: 0, YOffset: 10, drawOptions: { fontSize: 12 }})
      * @param {TextItemData} data

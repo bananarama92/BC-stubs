@@ -1191,6 +1191,7 @@ interface ServerToClientEvents {
 	ChatRoomSyncMemberLeave: (data: ServerChatRoomLeaveResponse) => void;
 	ChatRoomSyncRoomProperties: (data: ServerChatRoomSyncPropertiesMessage) => void;
 	ChatRoomSyncReorderPlayers: (data: ServerChatRoomReorderResponse) => void;
+	// Client just uses `ChatRoomSyncCharacter` for that one
 	ChatRoomSyncSingle: (data: ServerChatRoomSyncCharacterResponse) => void;
 	ChatRoomSyncExpression: (data: ServerCharacterExpressionResponse) => void;
 	ChatRoomSyncPose: (data: ServerCharacterPoseResponse) => void;

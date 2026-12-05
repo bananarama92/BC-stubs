@@ -213,15 +213,6 @@ declare function ValidationSanitizeProperties(C: Character, item: Item): boolean
  */
 declare function ValidationSanitizeColor(item: Item): boolean;
 /**
- * Sanitizes the `Effect` array on an item's Property object, if present. This ensures that it is a valid array of
- * strings, and that each item in the array is present in the asset's `AllowEffect` array.
- * @param {Character} C - The character on whom the item is equipped
- * @param {Item} item - The item whose `Effect` property should be sanitized
- * @returns {boolean} - TRUE if the item's `Effect` property was modified as part of the sanitization process
- * (indicating it was not a valid string array, or that invalid effects were present), FALSE otherwise
- */
-declare function ValidationSanitizeEffects(C: Character, item: Item): boolean;
-/**
  * Sanitizes an item's lock properties, if present. This ensures that any lock on the item is valid, and removes or
  * corrects invalid properties.
  * @param {Character} C - The character on whom the item is equipped
@@ -230,38 +221,6 @@ declare function ValidationSanitizeEffects(C: Character, item: Item): boolean;
  * lock was not valid), FALSE otherwise
  */
 declare function ValidationSanitizeLock(C: Character, item: Item): boolean;
-/**
- * Sanitizes an array on an item's Property object, if present. This ensures that it is a valid array of
- * strings, and that each item in the array is present in the either the asset's corresponding property array or the
- * "allow" array for that item.
- * @param {Character} C - The character on whom the item is equipped
- * @param {Item} item - The item whose property should be sanitized
- * @param {keyof (PropertiesArray.Asset | PropertiesArray.Item)} propertyName - The name of the property
- * @param {keyof PropertiesArray.Asset} allowPropertyName - The name of the property corresponding to the list of allowed property
- * values on the asset (e.g. `AllowHide` or `AllowEffect`)
- * @returns {boolean} - TRUE if the item's property was modified as part of the sanitization process
- * (indicating it was not a valid string array, or that invalid entries were present), FALSE otherwise
- */
-declare function ValidationSanitizeAllowedPropertyArray(C: Character, item: Item, propertyName: keyof (PropertiesArray.Asset | PropertiesArray.Item), allowPropertyName: keyof PropertiesArray.Asset): boolean;
-/**
- * Sanitizes the `SetPose` array on an item's Property object, if present. This ensures that it is a valid array of
- * strings, and that each item in the array is present in the list of poses available in the game.
- * @param {Character} C - The character on whom the item is equipped
- * @param {Item} item - The item whose `SetPose` property should be sanitized
- * @returns {boolean} - TRUE if the item's `SetPose` property was modified as part of the sanitization process
- * (indicating it was not a valid string array, or that invalid entries were present), FALSE otherwise
- */
-declare function ValidationSanitizeSetPose(C: Character, item: Item): boolean;
-/**
- * Sanitizes a property on an object to ensure that it is a valid string array or null/undefined. If the property is not
- * a valid array and is not null, it will be deleted from the object. If it is a valid array, any non-string entries
- * will be removed.
- * @param {ItemProperties} property - The object whose property should be sanitized
- * @param {keyof ItemProperties} key - The key indicating which property on the object should be sanitized
- * @returns {boolean} - TRUE if the object's property was modified as part of the sanitization process (indicating  that
- * the property was not a valid array, or that it contained a non-string entry), FALSE otherwise
- */
-declare function ValidationSanitizeStringArray(property: ItemProperties, key: keyof ItemProperties): boolean;
 /**
  * Completely removes a lock from an item's Property object. This removes all lock-related properties, and the "Lock"
  * effect from the property object.
