@@ -5,7 +5,6 @@ import os
 import shutil
 import pathlib
 import subprocess
-import itertools
 import re
 import pprint
 import logging
@@ -36,36 +35,6 @@ DIRECTORY_INCLUDE = frozenset({
     "Screens",
     "Scripts",
 })
-
-
-def _replacer(match: re.Match[str]) -> str:
-    """See :func:`namespace_function_sanitize`."""
-    return f"{match.groups()[0]}("
-
-
-@logger.log_group("Removing explicit 'function' keywords from namespace-embedded functions")
-def namespace_function_sanitize(bc_root: pathlib.Path) -> None:
-    """
-    Convert namespace-embedded functions into proper methods so that TS actually picks up their docstrings.
-
-    xref https://github.com/bananarama92/BC-stubs/issues/18
-    """
-    file_iter = itertools.chain.from_iterable(
-        [os.path.join(root, i) for i in files if i.endswith(".js")]
-        for dir in DIRECTORY_INCLUDE
-        for (root, _, files) in os.walk(bc_root / dir)
-    )
-
-    pattern = re.compile(r"([a-zA-Z0-9_]+)\:(\s+)?function(\s+)?([a-zA-Z0-9_]+)?(\s+)?\(")
-    for path in file_iter:
-        with open(path, "r", encoding="utf8") as f_inp:
-            text_inp = f_inp.read()
-
-        text_out = pattern.sub(_replacer, text_inp)
-        if text_inp != text_out:
-            with open(path, "w", encoding="utf8", newline="\n") as f_out:
-                logger.info(f"Function style sanitizing {path!r}")
-                f_out.write(text_out)
 
 
 def _get_d_ts_iter(root: pathlib.Path) -> Generator[tuple[pathlib.Path, str], None, None]:
@@ -263,9 +232,6 @@ def build(
 
     # Copy files
     copy_ts_declarations(bc_root)
-
-    # TS-related fixups
-    namespace_function_sanitize(bc_root)
 
     # Run TS
     generate_ts_declarations(bc_root, ts_root, root_url, ("Generate", "generating", "generation"), comment_output)
