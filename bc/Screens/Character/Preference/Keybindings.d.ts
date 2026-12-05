@@ -46,7 +46,7 @@ declare var KeyGUI: {
     /**
      * @param {Keybindings.Keybinding} keybinding
      */
-    buildKeybinding(keybinding: Keybindings.Keybinding): HTMLDivElement;
+    buildKeybinding: (keybinding: Keybindings.Keybinding) => HTMLDivElement;
     /** @param {Keybindings.Category} categoryObject */
     buildCategory(categoryObject: Keybindings.Category): HTMLFieldSetElement | undefined;
     buildSearchInput(): HTMLLabelElement;

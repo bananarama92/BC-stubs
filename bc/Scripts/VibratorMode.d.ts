@@ -75,8 +75,9 @@ declare function VibratorModeRegister(asset: Asset, config: VibratingItemConfig,
  * @param {VibratingItemOption} previousOption - The previously applied extended item option
  * @param {boolean} [push] - Whether or not appearance updates should be persisted (only applies if the character is the
  * player) - defaults to false.
+ * @param {boolean} refresh - Whether to refresh the character. This should generally be `true`, with custom script hooks being a potential exception.
  */
-declare function VibratorModeSetOption(data: VibratingItemData, C: Character, item: Item, newOption: VibratingItemOption, previousOption: VibratingItemOption, push?: boolean): void;
+declare function VibratorModeSetOption(data: VibratingItemData, C: Character, item: Item, newOption: VibratingItemOption, previousOption: VibratingItemOption, push?: boolean, refresh?: boolean): void;
 /**
  * Set the baseline intensity and effects of the given advanced vibrator mode
  * @param {Item} item
@@ -188,7 +189,7 @@ declare const VibratorModeStateUpdate: {
      * the default state
      * @returns {StateAndIntensity} - The updated state and intensity of the vibrator
      */
-    Default(C: Character, arousal: number, timeSinceLastChange: number, oldIntensity: VibratorIntensity, transitionsFromDefault: readonly VibratorModeState[]): StateAndIntensity;
+    Default: (C: Character, arousal: number, timeSinceLastChange: number, oldIntensity: VibratorIntensity, transitionsFromDefault: readonly VibratorModeState[]) => StateAndIntensity;
     /**
      * Vibrator update function for vibrator state machine modes in the Deny state
      * @param {Character} C - The character that the item is equipped on
@@ -198,7 +199,7 @@ declare const VibratorModeStateUpdate: {
      * the default state
      * @returns {StateAndIntensity} - The updated state and intensity of the vibrator
      */
-    Deny(C: Character, arousal: number, timeSinceLastChange: number, oldIntensity: VibratorIntensity): StateAndIntensity;
+    Deny: (C: Character, arousal: number, timeSinceLastChange: number, oldIntensity: VibratorIntensity) => StateAndIntensity;
     /**
      * Vibrator update function for vibrator state machine modes in the Orgasm state
      * @param {Character} C - The character that the item is equipped on
@@ -208,7 +209,7 @@ declare const VibratorModeStateUpdate: {
      * the default state
      * @returns {StateAndIntensity} - The updated state and intensity of the vibrator
      */
-    Orgasm(C: Character, arousal: number, timeSinceLastChange: number, oldIntensity: VibratorIntensity): StateAndIntensity;
+    Orgasm: (C: Character, arousal: number, timeSinceLastChange: number, oldIntensity: VibratorIntensity) => StateAndIntensity;
     /**
      * Vibrator update function for vibrator state machine modes in the Rest state
      * @param {Character} C - The character that the item is equipped on
@@ -218,7 +219,7 @@ declare const VibratorModeStateUpdate: {
      * the default state
      * @returns {StateAndIntensity} - The updated state and intensity of the vibrator
      */
-    Rest(C: Character, arousal: number, timeSinceLastChange: number, oldIntensity: VibratorIntensity): StateAndIntensity;
+    Rest: (C: Character, arousal: number, timeSinceLastChange: number, oldIntensity: VibratorIntensity) => StateAndIntensity;
 };
 /**
  * Publishes a chatroom message for an automatic change in vibrator intensity. Does nothing if the vibrator's intensity

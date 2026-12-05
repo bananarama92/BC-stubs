@@ -105,7 +105,7 @@ declare namespace ItemProperty {
 		LayerRotation: Mandatory<MetaData<"LayerRotation">, "min" | "max" | "defaultNumber">;
 	}
 
-	type DataBundle = { asset: Asset, C?: Character };
+	type DataBundle = { asset: Asset, lockAsset?: Asset, C?: Character };
 
 	/**
 	 * An interface representing constructor input for the {@link PropertyDataEntry} class.

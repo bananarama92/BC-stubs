@@ -135,7 +135,7 @@ declare var InventoryPrerequisiteConflicts: {
      */
     GagPriorities: Partial<Record<AssetGroupName, number>>;
     /**
-     * private
+     * @private
      * @template {keyof PropertiesArray} T
      * @param {T} fieldName
      * @param {Character} C - The character on which we check for prerequisites
@@ -146,10 +146,10 @@ declare var InventoryPrerequisiteConflicts: {
      * @param {boolean} [options.invert] - Whether the prerequisite check should be inverted (_i.e._ if "not any" instead of "any")
      * @returns {InventoryPrerequisiteConflicts.ErrMessage} - Returns the error message if the gag is blocked, or an empty string if not
      */
-    _GagCheck<T extends keyof PropertiesArray>(fieldName: T, C: Character, blockingPrereqs: PropertiesArray[T], asset?: Asset | null, options?: {
+    _GagCheck: <T extends keyof PropertiesArray>(fieldName: T, C: Character, blockingPrereqs: PropertiesArray[T], asset?: Asset | null, options?: {
         errMessage?: InventoryPrerequisiteConflicts.ErrMessage;
         invert?: boolean;
-    }): InventoryPrerequisiteConflicts.ErrMessage;
+    }) => InventoryPrerequisiteConflicts.ErrMessage;
     /**
      * Check if there are any lower gags with prerequisites that block the new gag from being applied
      * @param {Character} C - The character on which we check for prerequisites
@@ -160,10 +160,10 @@ declare var InventoryPrerequisiteConflicts: {
      * @param {boolean} [options.invert] - Whether the prerequisite check should be inverted (_i.e._ if "not any" instead of "any")
      * @returns {InventoryPrerequisiteConflicts.ErrMessage} - Returns the error message if the gag is blocked, or an empty string if not
      */
-    GagPrerequisite(C: Character, blockingPrereqs: readonly AssetPrerequisite[], asset?: Asset | null, options?: {
+    GagPrerequisite: (C: Character, blockingPrereqs: readonly AssetPrerequisite[], asset?: Asset | null, options?: {
         errMessage?: InventoryPrerequisiteConflicts.ErrMessage;
         invert?: boolean;
-    }): InventoryPrerequisiteConflicts.ErrMessage;
+    }) => InventoryPrerequisiteConflicts.ErrMessage;
     /**
      * Check if there are any lower gags with effects that block the new gag from being applied
      * @param {Character} C - The character on which we check for prerequisites
@@ -174,10 +174,10 @@ declare var InventoryPrerequisiteConflicts: {
      * @param {boolean} [options.invert] - Whether the prerequisite check should be inverted (_i.e._ if "not any" instead of "any")
      * @returns {InventoryPrerequisiteConflicts.ErrMessage} - Returns the error message if the gag is blocked, or an empty string if not
      */
-    GagEffect(C: Character, blockingEffects: readonly EffectName[], asset?: Asset | null, options?: {
+    GagEffect: (C: Character, blockingEffects: readonly EffectName[], asset?: Asset | null, options?: {
         errMessage?: InventoryPrerequisiteConflicts.ErrMessage;
         invert?: boolean;
-    }): InventoryPrerequisiteConflicts.ErrMessage;
+    }) => InventoryPrerequisiteConflicts.ErrMessage;
 };
 /**
  * Returns an error message if we cannot add the item, no other items must block that prerequisite; `null` is returned otherwise
@@ -303,7 +303,7 @@ declare function InventoryRandomExtend(C: Character, GroupName: AssetGroupName, 
 declare function InventoryGetRandom(C: Character, GroupName: AssetGroupName | undefined, AllowedAssets?: readonly Asset[], IgnorePrerequisites?: boolean): Asset | null;
 /**
  * See {@link InventoryRemove}
- * private
+ * @private
  * @param {Character} C
  * @param {Set<number>} outputIndices
  * @param {Item[]} outputItems

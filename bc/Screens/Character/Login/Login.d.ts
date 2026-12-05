@@ -7,6 +7,11 @@ declare var LoginBackground: string;
 declare var LoginCredits: string[][];
 declare var LoginCreditsPosition: number;
 declare var LoginThankYou: string;
+/**
+ * Contents of the ThankYou.csv file
+ * Initialized once on screen load
+ * @type {string[]}
+ */
 declare var LoginThankYouList: string[];
 declare var LoginThankYouNext: number;
 declare var LoginSubmitted: boolean;
@@ -46,8 +51,16 @@ declare function LoginDoNextThankYou(): void;
  */
 declare function LoginDrawCredits(): void;
 declare var LoginEventListeners: {
-    _KeyDownInputName(this: HTMLInputElement, ev: KeyboardEvent): void;
-    _KeyDownInputPassword(this: HTMLInputElement, ev: KeyboardEvent): void;
+    /**
+     * @private
+     * @type {(this: HTMLInputElement, ev: KeyboardEvent) => void}
+     */
+    _KeyDownInputName: (this: HTMLInputElement, ev: KeyboardEvent) => void;
+    /**
+     * @private
+     * @type {(this: HTMLInputElement, ev: KeyboardEvent) => void}
+     */
+    _KeyDownInputPassword: (this: HTMLInputElement, ev: KeyboardEvent) => void;
 };
 /**
  * Loads the character login screen

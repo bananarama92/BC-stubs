@@ -25,7 +25,8 @@
             "FacePaint": 5,
             "FaceCrests": 6,
             "BabyPowderDust": 7,
-            "NavelBar1": 8
+            "NavelBar1": 8,
+            "LowerBodyScars": 9
         }
     },
     "BodyUpper": {
@@ -317,7 +318,8 @@
             "SchoolBag": 47,
             "ChainBelt": 48,
             "ForeheadJewelry": 49,
-            "TriskelionNecklace": 50
+            "TriskelionNecklace": 50,
+            "EyeGlow": 51
         }
     },
     "ClothLower": {
@@ -488,7 +490,8 @@
             "UndershadowedBlurred": 9,
             "UndershadowedSolid": 10,
             "Wings": 11,
-            "Running": 12
+            "Running": 12,
+            "EyeGlow": 13
         }
     },
     "FacialHair": {
@@ -566,7 +569,8 @@
             "Monocle": 19,
             "ShutterSunshades": 20,
             "VintageSunglasses": 21,
-            "FaceCrests": 22
+            "FaceCrests": 22,
+            "EyeGlow": 23
         }
     },
     "Gloves": {
@@ -654,7 +658,8 @@
             "BlackCatEarsMirror": 56,
             "DaggerRibbon": 57,
             "TongqianHairpin": 58,
-            "ForeheadJewelry": 59
+            "ForeheadJewelry": 59,
+            "MothAntenna": 60
         }
     },
     "HairAccessory2": {
@@ -703,7 +708,8 @@
             "CustomizableFluffyEars1": 40,
             "CustomizableFluffyEars2": 41,
             "CustomizableFluffyEars3": 42,
-            "ForeheadJewelry": 43
+            "ForeheadJewelry": 43,
+            "MothAntenna": 44
         }
     },
     "HairAccessory3": {
@@ -720,7 +726,8 @@
             "Ribbons3": 8,
             "Ribbons4": 9,
             "WeddingVeil1": 10,
-            "ForeheadJewelry": 11
+            "ForeheadJewelry": 11,
+            "MothAntenna": 12
         }
     },
     "HairBack": {
@@ -842,7 +849,12 @@
             "HairBack83": 113,
             "HairBack84": 114,
             "HairBack61b": 115,
-            "HairBack85": 116
+            "HairBack85": 116,
+            "BraidedVikingRealistic": 117,
+            "EmberSweep": 118,
+            "HairBack86": 119,
+            "HairBack86b": 120,
+            "HairBack87": 121
         }
     },
     "HairFront": {
@@ -962,7 +974,46 @@
             "HairFront64b": 111,
             "HairFront75": 112,
             "HairFront76a": 113,
-            "HairFront76b": 114
+            "HairFront76b": 114,
+            "BraidedVikingRealistic": 115,
+            "EmberSweep": 116,
+            "HairFront10c": 117,
+            "HairFront10d": 118,
+            "HairFront12c": 119,
+            "HairFront12d": 120,
+            "HairFront14c": 121,
+            "HairFront14d": 122,
+            "HairFront15b": 123,
+            "HairFront16b": 124,
+            "HairFront17c": 125,
+            "HairFront17d": 126,
+            "HairFront18b": 127,
+            "HairFront19b": 128,
+            "HairFront1c": 129,
+            "HairFront1d": 130,
+            "HairFront2c": 131,
+            "HairFront2d": 132,
+            "HairFront30b": 133,
+            "HairFront31b": 134,
+            "HairFront32b": 135,
+            "HairFront3c": 136,
+            "HairFront3d": 137,
+            "HairFront41c": 138,
+            "HairFront41d": 139,
+            "HairFront4c": 140,
+            "HairFront4d": 141,
+            "HairFront55b": 142,
+            "HairFront58b": 143,
+            "HairFront5c": 144,
+            "HairFront5d": 145,
+            "HairFront6c": 146,
+            "HairFront6d": 147,
+            "HairFront7c": 148,
+            "HairFront7d": 149,
+            "HairFront8c": 150,
+            "HairFront8d": 151,
+            "HairFront9c": 152,
+            "HairFront9d": 153
         }
     },
     "Hands": {
@@ -1026,7 +1077,9 @@
             "NPCBalloon": 49,
             "FeatheredHeadpiece": 50,
             "WitchHat": 51,
-            "FrogHat": 52
+            "FrogHat": 52,
+            "MothAntenna": 53,
+            "Sallet": 54
         }
     },
     "Head": {
@@ -1252,7 +1305,8 @@
             "WolfTail2": 38,
             "WolfTail3": 39,
             "FuckPlug": 40,
-            "FoxTail": 41
+            "FoxTail": 41,
+            "RotatingAnalBeads": 42
         }
     },
     "ItemDevices": {
@@ -1503,7 +1557,10 @@
             "Dog": 91,
             "Panda": 92,
             "Penguin": 93,
-            "Unicorn": 94
+            "Unicorn": 94,
+            "ButterflyGag": 95,
+            "HeartGag": 96,
+            "HeartRingGag": 97
         }
     },
     "ItemHands": {
@@ -1838,7 +1895,10 @@
             "BallGag2": 102,
             "ShapedMouthCage": 103,
             "PacifierClip": 104,
-            "CheekRetractor": 105
+            "CheekRetractor": 105,
+            "ButterflyGag": 106,
+            "HeartGag": 107,
+            "HeartRingGag": 108
         }
     },
     "ItemMouth2": {
@@ -1947,7 +2007,10 @@
             "PumpkinHarnessGag": 100,
             "BallGag2": 101,
             "PacifierClip": 102,
-            "ShapedMouthCage": 103
+            "ShapedMouthCage": 103,
+            "ButterflyGag": 104,
+            "HeartGag": 105,
+            "HeartRingGag": 106
         }
     },
     "ItemMouth3": {
@@ -2053,7 +2116,10 @@
             "PumpkinHarnessGag": 97,
             "BallGag2": 98,
             "PacifierClip": 99,
-            "ShapedMouthCage": 100
+            "ShapedMouthCage": 100,
+            "ButterflyGag": 101,
+            "HeartGag": 102,
+            "HeartRingGag": 103
         }
     },
     "ItemNeck": {
@@ -2110,7 +2176,12 @@
             "MCuffCollar": 48,
             "SSpikedCollar": 49,
             "SteampunkCollar": 50,
-            "RibbonCollar": 51
+            "RibbonCollar": 51,
+            "ButterflyGag": 52,
+            "HeartGag": 53,
+            "HeartRingGag": 54,
+            "PaddedChoker": 55,
+            "RestrictCollar": 56
         }
     },
     "ItemNeckAccessories": {
@@ -2401,7 +2472,8 @@
             "Ballspreader": 33,
             "MysteryBox": 34,
             "UsedCondom": 35,
-            "MoreWiredVibrators": 36
+            "MoreWiredVibrators": 36,
+            "HeartChastityCage": 37
         }
     },
     "ItemVulvaPiercings": {
@@ -2495,7 +2567,9 @@
             "KirugumiMask": 36,
             "CybertechMask": 37,
             "FeatheredHeadpiece": 38,
-            "ForeheadJewelry": 39
+            "ForeheadJewelry": 39,
+            "EyeGlow": 40,
+            "Sallet": 41
         }
     },
     "Mouth": {
@@ -2539,7 +2613,10 @@
             "PearlNecklace2": 27,
             "TriskelionNecklace": 28,
             "InitialLocket": 29,
-            "PhoenixNecklace": 30
+            "PhoenixNecklace": 30,
+            "ButterflyGag": 31,
+            "HeartGag": 32,
+            "HeartRingGag": 33
         }
     },
     "Nipples": {
@@ -2913,7 +2990,8 @@
             "LargeBushyTail": 29,
             "DragonsTail": 30,
             "FoxTailStrap": 31,
-            "KitsuneTailStraps": 32
+            "KitsuneTailStraps": 32,
+            "CableTail": 33
         }
     },
     "Wings": {
@@ -2935,7 +3013,8 @@
             "SeraphWings": 13,
             "Wing1": 14,
             "BotEnergyWings": 15,
-            "Spider": 16
+            "Spider": 16,
+            "MothWings": 17
         }
     },
     "AnkletLeft": {
@@ -3008,7 +3087,8 @@
             "FaceWritings": 2,
             "Splatters": 3,
             "FacePaint": 4,
-            "FaceCrests": 5
+            "FaceCrests": 5,
+            "EyeGlow": 6
         }
     },
     "BodyStyle": {
@@ -3155,7 +3235,8 @@
             "FaircloughManor": 45,
             "MansionValentine": 46,
             "SADollhouse": 47,
-            "TheOddRoom": 48
+            "TheOddRoom": 48,
+            "ACF": 49
         }
     }
 }
