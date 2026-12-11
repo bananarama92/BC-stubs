@@ -37,14 +37,14 @@ declare const NoArch: {
      * @param {boolean} log - Whether to log `Init()`-initialized property updates to the console
      * @returns {boolean} Whether properties were updated or not
      */
-    Init(data: ExtendedItemData<any>, C: Character, item: Item, push?: boolean, refresh?: boolean, log?: boolean): boolean;
+    Init: (data: ExtendedItemData<any>, C: Character, item: Item, push?: boolean, refresh?: boolean, log?: boolean) => boolean;
     /**
      * @param {ExtendedItemData<any>} data
      */
-    Draw(data: ExtendedItemData<any>): void;
+    Draw: (data: ExtendedItemData<any>) => void;
     /**
      * @param {ExtendedItemData<any>} data
      * @returns {boolean} Whether a button was clicked or not
      */
-    Click(data: ExtendedItemData<any>): boolean;
+    Click: (data: ExtendedItemData<any>) => boolean;
 };

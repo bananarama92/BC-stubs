@@ -135,7 +135,7 @@ declare var InventoryPrerequisiteConflicts: {
      */
     GagPriorities: Partial<Record<AssetGroupName, number>>;
     /**
-     * private
+     * @private
      * @template {keyof PropertiesArray} T
      * @param {T} fieldName
      * @param {Character} C - The character on which we check for prerequisites
@@ -146,10 +146,10 @@ declare var InventoryPrerequisiteConflicts: {
      * @param {boolean} [options.invert] - Whether the prerequisite check should be inverted (_i.e._ if "not any" instead of "any")
      * @returns {InventoryPrerequisiteConflicts.ErrMessage} - Returns the error message if the gag is blocked, or an empty string if not
      */
-    _GagCheck<T extends keyof PropertiesArray>(fieldName: T, C: Character, blockingPrereqs: PropertiesArray[T], asset?: Asset | null, options?: {
+    _GagCheck: <T extends keyof PropertiesArray>(fieldName: T, C: Character, blockingPrereqs: PropertiesArray[T], asset?: Asset | null, options?: {
         errMessage?: InventoryPrerequisiteConflicts.ErrMessage;
         invert?: boolean;
-    }): InventoryPrerequisiteConflicts.ErrMessage;
+    }) => InventoryPrerequisiteConflicts.ErrMessage;
     /**
      * Check if there are any lower gags with prerequisites that block the new gag from being applied
      * @param {Character} C - The character on which we check for prerequisites
@@ -160,10 +160,10 @@ declare var InventoryPrerequisiteConflicts: {
      * @param {boolean} [options.invert] - Whether the prerequisite check should be inverted (_i.e._ if "not any" instead of "any")
      * @returns {InventoryPrerequisiteConflicts.ErrMessage} - Returns the error message if the gag is blocked, or an empty string if not
      */
-    GagPrerequisite(C: Character, blockingPrereqs: readonly AssetPrerequisite[], asset?: Asset | null, options?: {
+    GagPrerequisite: (C: Character, blockingPrereqs: readonly AssetPrerequisite[], asset?: Asset | null, options?: {
         errMessage?: InventoryPrerequisiteConflicts.ErrMessage;
         invert?: boolean;
-    }): InventoryPrerequisiteConflicts.ErrMessage;
+    }) => InventoryPrerequisiteConflicts.ErrMessage;
     /**
      * Check if there are any lower gags with effects that block the new gag from being applied
      * @param {Character} C - The character on which we check for prerequisites
@@ -174,10 +174,10 @@ declare var InventoryPrerequisiteConflicts: {
      * @param {boolean} [options.invert] - Whether the prerequisite check should be inverted (_i.e._ if "not any" instead of "any")
      * @returns {InventoryPrerequisiteConflicts.ErrMessage} - Returns the error message if the gag is blocked, or an empty string if not
      */
-    GagEffect(C: Character, blockingEffects: readonly EffectName[], asset?: Asset | null, options?: {
+    GagEffect: (C: Character, blockingEffects: readonly EffectName[], asset?: Asset | null, options?: {
         errMessage?: InventoryPrerequisiteConflicts.ErrMessage;
         invert?: boolean;
-    }): InventoryPrerequisiteConflicts.ErrMessage;
+    }) => InventoryPrerequisiteConflicts.ErrMessage;
 };
 /**
  * Returns an error message if we cannot add the item, no other items must block that prerequisite; `null` is returned otherwise
@@ -236,7 +236,9 @@ declare function InventoryCraftCount(C: Character, Property: CraftingPropertyTyp
  */
 declare function InventoryCraftPropertyIs(): void;
 /**
- * Makes the character wear an item on a body area
+ * Construct a new item and makes the character wear it on a body area
+ *
+ * @see {@link InventoryWearItems} for the equipping of pre-constructed items
  * @param {Character} C - The character that must wear the item
  * @param {AssetName} AssetName - The name of the asset to wear
  * @param {AssetGroupName} AssetGroup - The name of the asset group to wear
@@ -248,6 +250,30 @@ declare function InventoryCraftPropertyIs(): void;
  * @returns {Item | null} - Thew newly created item or `null` if the asset does not exist
  */
 declare function InventoryWear(C: Character, AssetName: AssetName, AssetGroup: AssetGroupName, ItemColor?: null | Readonly<ItemColor>, Difficulty?: null | number, MemberNumber?: null | number, Craft?: null | Readonly<CraftingItem> | Readonly<CraftingPartialItem>, Refresh?: boolean): Item | null;
+/**
+ * Make a character wear one or more pre-constructed items
+ *
+ * @see {@link InventoryWear} for the construction and equipping of new items from scratch
+ * @param {Character} C The character that must wear the item
+ * @param {Item | readonly Item[]} items One or more to be worn items
+ * @param {{}} [options] Placeholder
+ * @returns {Item[]} The newly equipped items
+ */
+declare function InventoryWearItems(C: Character, items: Item | readonly Item[], options?: {}): Item[];
+/**
+ * Clear the character's appearance and replace it with the passed items.
+ *
+ * Any missing mandatory groups (see {@link AssetGroup.AllowNone}) are filled in with whatever was previously equipped,
+ * or, if absent, filled in with a freshly constructed default item.
+ * @param {Character} C The character that must wear the item
+ * @param {readonly Item[]} items One or more to be worn items
+ * @param {object} [options]
+ * @param {boolean} [options.neverFallback] Whenever a mandatory group is missing, never fall back to what was previously equipped and,
+ * instead, always construct as new one from scratch. Defaults to `false`.
+ */
+declare function InventoryReplaceAppearance(C: Character, items: readonly Item[], options?: {
+    neverFallback?: boolean;
+}): void;
 /**
  * Sets the difficulty to remove an item for a body area
  * @param {Character} C - The character that is wearing the item
@@ -303,7 +329,7 @@ declare function InventoryRandomExtend(C: Character, GroupName: AssetGroupName, 
 declare function InventoryGetRandom(C: Character, GroupName: AssetGroupName | undefined, AllowedAssets?: readonly Asset[], IgnorePrerequisites?: boolean): Asset | null;
 /**
  * See {@link InventoryRemove}
- * private
+ * @private
  * @param {Character} C
  * @param {Set<number>} outputIndices
  * @param {Item[]} outputItems

@@ -30,20 +30,21 @@ type DirectedGraphVertex<T extends string> = {
  * @template {string} T
  */
 declare class DirectedGraph<T extends string> {
-    vertices: T[];
+    #private;
+    vertices: readonly T[];
     size: number;
-    edges: [T, T][];
-    adjacencyList: Record<string, string[]>;
+    edges: readonly (readonly [T, T])[];
+    adjacencyList: Record<T, T[]>;
     /**
-     * @param {T[]} vertices
-     * @param {[T, T][]} edges
+     * @param {readonly T[]} vertices
+     * @param {readonly (readonly [T, T])[]} edges
      */
-    constructor(vertices: T[], edges: [T, T][]);
+    constructor(vertices: readonly T[], edges: readonly (readonly [T, T])[]);
     /**
      * Constructs and sets the adjacency list for this graph based on its edge definitions
-     * @returns {Record<string, string[]>} - The adjacency list for the graph
+     * @returns {Record<T, T[]>} - The adjacency list for the graph
      */
-    buildAdjacencyList(): Record<string, string[]>;
+    buildAdjacencyList(): Record<T, T[]>;
     /**
      * Creates a new subgraph of this graph by removing a given vertex, along with all edges attached to that vertex
      * @param {T} vertex - The vertex to remove
@@ -70,4 +71,16 @@ declare class DirectedGraph<T extends string> {
      * @returns {T[][]}
      */
     findCycles(): T[][];
+    /**
+     * Return the heads of the graph: all vertices that do not direct _to_ another vertex.
+     * @param {null | readonly T[]} [startingNodes] If provided, only includes those tails that connect to the passed nodes; indirect or otherwise
+     * @returns {Set<T>}
+     */
+    getHeads(startingNodes?: null | readonly T[]): Set<T>;
+    /**
+     * Return the tails of the graph: all vertices that are not directed _from_ another vertex.
+     * @param {null | readonly T[]} [startingNodes] If provided, only includes those tails that connect to the passed nodes; indirect or otherwise
+     * @returns {Set<T>}
+     */
+    getTails(startingNodes?: null | readonly T[]): Set<T>;
 }

@@ -213,15 +213,6 @@ declare function ValidationSanitizeProperties(C: Character, item: Item): boolean
  */
 declare function ValidationSanitizeColor(item: Item): boolean;
 /**
- * Sanitizes the `Effect` array on an item's Property object, if present. This ensures that it is a valid array of
- * strings, and that each item in the array is present in the asset's `AllowEffect` array.
- * @param {Character} C - The character on whom the item is equipped
- * @param {Item} item - The item whose `Effect` property should be sanitized
- * @returns {boolean} - TRUE if the item's `Effect` property was modified as part of the sanitization process
- * (indicating it was not a valid string array, or that invalid effects were present), FALSE otherwise
- */
-declare function ValidationSanitizeEffects(C: Character, item: Item): boolean;
-/**
  * Sanitizes an item's lock properties, if present. This ensures that any lock on the item is valid, and removes or
  * corrects invalid properties.
  * @param {Character} C - The character on whom the item is equipped
@@ -230,38 +221,6 @@ declare function ValidationSanitizeEffects(C: Character, item: Item): boolean;
  * lock was not valid), FALSE otherwise
  */
 declare function ValidationSanitizeLock(C: Character, item: Item): boolean;
-/**
- * Sanitizes an array on an item's Property object, if present. This ensures that it is a valid array of
- * strings, and that each item in the array is present in the either the asset's corresponding property array or the
- * "allow" array for that item.
- * @param {Character} C - The character on whom the item is equipped
- * @param {Item} item - The item whose property should be sanitized
- * @param {keyof (PropertiesArray.Asset | PropertiesArray.Item)} propertyName - The name of the property
- * @param {keyof PropertiesArray.Asset} allowPropertyName - The name of the property corresponding to the list of allowed property
- * values on the asset (e.g. `AllowHide` or `AllowEffect`)
- * @returns {boolean} - TRUE if the item's property was modified as part of the sanitization process
- * (indicating it was not a valid string array, or that invalid entries were present), FALSE otherwise
- */
-declare function ValidationSanitizeAllowedPropertyArray(C: Character, item: Item, propertyName: keyof (PropertiesArray.Asset | PropertiesArray.Item), allowPropertyName: keyof PropertiesArray.Asset): boolean;
-/**
- * Sanitizes the `SetPose` array on an item's Property object, if present. This ensures that it is a valid array of
- * strings, and that each item in the array is present in the list of poses available in the game.
- * @param {Character} C - The character on whom the item is equipped
- * @param {Item} item - The item whose `SetPose` property should be sanitized
- * @returns {boolean} - TRUE if the item's `SetPose` property was modified as part of the sanitization process
- * (indicating it was not a valid string array, or that invalid entries were present), FALSE otherwise
- */
-declare function ValidationSanitizeSetPose(C: Character, item: Item): boolean;
-/**
- * Sanitizes a property on an object to ensure that it is a valid string array or null/undefined. If the property is not
- * a valid array and is not null, it will be deleted from the object. If it is a valid array, any non-string entries
- * will be removed.
- * @param {ItemProperties} property - The object whose property should be sanitized
- * @param {keyof ItemProperties} key - The key indicating which property on the object should be sanitized
- * @returns {boolean} - TRUE if the object's property was modified as part of the sanitization process (indicating  that
- * the property was not a valid array, or that it contained a non-string entry), FALSE otherwise
- */
-declare function ValidationSanitizeStringArray(property: ItemProperties, key: keyof ItemProperties): boolean;
 /**
  * Completely removes a lock from an item's Property object. This removes all lock-related properties, and the "Lock"
  * effect from the property object.
@@ -275,13 +234,13 @@ declare function ValidationDeleteLock(property: ItemProperties, verbose?: boolea
  * Fixes any cyclic blocks in the provided appearance array. The given diff map is used to determine the order in which
  * items should be rolled back or removed if block cycles are found (a block cycle being a series of items that block
  * each other in a cyclic fashion).
- * @param {Item[]} appearance - The appearance to sanitize
+ * @param {readonly Item[]} appearance - The appearance to sanitize
  * @param {AppearanceDiffMap} diffMap - The appearance diff map which indicates the items that were changed as part of
  * the appearance update that triggered this validation
  * @returns {AppearanceValidationWrapper} - A wrapper containing the final appearance, with any block cycles removed,
  * plus a valid flag indicating whether or not the appearance had to be modified.
  */
-declare function ValidationResolveCyclicBlocks(appearance: Item[], diffMap: AppearanceDiffMap): AppearanceValidationWrapper;
+declare function ValidationResolveCyclicBlocks(appearance: readonly Item[], diffMap: AppearanceDiffMap): AppearanceValidationWrapper;
 /**
  * Finds any block cycles in the given appearance array. Block cycles are groups of items that block each other in a
  * cyclic fashion. Block cycles are represented as an array of group names that comprise the cycle. For example:
@@ -290,10 +249,10 @@ declare function ValidationResolveCyclicBlocks(appearance: Item[], diffMap: Appe
  * function returns an array of such block cycles, or an empty array if none were found.
  * Be advised that cyclic block checking is relatively expensive, so should only be run when needed - don't run it every
  * frame!
- * @param {Item[]} appearance - The appearance array to check
+ * @param {readonly Item[]} appearance - The appearance array to check
  * @returns {AssetGroupName[][]} - A list of block cycles, each cycle being represented as an array of group names.
  */
-declare function ValidationFindBlockCycles(appearance: Item[]): AssetGroupName[][];
+declare function ValidationFindBlockCycles(appearance: readonly Item[]): AssetGroupName[][];
 /**
  * Finds the groups, from a provided list of groups, that are blocked by a given item.
  * @param {Item} item - The item to check
@@ -306,11 +265,11 @@ declare function ValidationGetBlockedGroups(item: Item, groupNames: readonly Ass
  * Finds the groups from the provided appearance array that block a given item due to prerequisites. In this situation,
  * an item is considered to be blocking if the target item can't be added with it, but can without it.
  * @param {Item} item - The item to check
- * @param {Item[]} appearance - The appearance array to check
+ * @param {readonly Item[]} appearance - The appearance array to check
  * @returns {AssetGroupName[]} - A list of group names corresponding to items from the appearance array that block the given
  * item due to prerequisites
  */
-declare function ValidationGetPrerequisiteBlockingGroups(item: Item, appearance: Item[]): AssetGroupName[];
+declare function ValidationGetPrerequisiteBlockingGroups(item: Item, appearance: readonly Item[]): AssetGroupName[];
 /**
  * Checks whether a character permits the given permission level to modify the given item property. For example,
  * passing `Player` in as the character, `"Block"` in as the property and `ScriptPermissionLevel.FRIENDS` in as the

@@ -23,6 +23,13 @@ declare let CraftingSelectedItem: CraftingItemSelected | null;
 declare let CraftingPreview: Character | null;
 /** Whether the crafting character preview should be naked or not. */
 declare let CraftingNakedPreview: boolean;
+/** Where the preview is drawn: beside the open side list, or further left while none is open. */
+declare let CraftingPreviewX: number;
+/**
+ * The asset the preview last wore the craft as, so picking a body area only redraws the preview when that changes
+ * @type {null | Asset}
+ */
+declare let CraftingPreviewWorn: null | Asset;
 /** Whether exiting the crafting menu should return you to the chatroom or, otherwise, the main hall. */
 declare let CraftingReturnToChatroom: boolean;
 /**
@@ -163,13 +170,13 @@ declare var CraftingDescription: {
      * @param {string} description - The to-be decoded string
      * @returns {string} - The decoded string
      */
-    Decode(description: string): string;
+    Decode: (description: string) => string;
     /**
      * Decode the passed string and return it as a list of valid {@link Element.append} nodes, converting `\n` characters into `<br>` elements.
      * @param {string} description - The to-be decoded string
      * @returns {(string | HTMLElement)[]} - The decoded string as a list of nodes
      */
-    DecodeToHTML(description: string): (string | HTMLElement)[];
+    DecodeToHTML: (description: string) => (string | HTMLElement)[];
     /**
      * Encode the passed crafted item description, extracting all UTF8 characters and encoding up to two of them into a single UTF16 character.
      *
@@ -177,7 +184,7 @@ declare var CraftingDescription: {
      * @param {string} description - The initial length <=398 string of UTF8 characters
      * @returns {string} - The length <=200 string of UTF16-encoded UTF8 characters
      */
-    Encode(description: string): string;
+    Encode: (description: string) => string;
 };
 /**
  * Construct a record mapping all crafting-valid asset names to a list of matching eligible assets.
@@ -201,67 +208,163 @@ declare function CraftingUpdatePropertyButton(): void;
  */
 declare function CraftingShowScreen(FromChatRoom: boolean): void;
 declare var CraftingEventListeners: {
-    _ClickPrivate(this: HTMLInputElement, ev: Event): void;
-    _InputLayering(this: HTMLInputElement, ev: Event): void;
-    _ChangeName(this: HTMLInputElement, ev: Event): void;
-    _ChangeDescription(this: HTMLTextAreaElement, ev: Event): void;
-    _InputDescription(this: HTMLTextAreaElement | HTMLInputElement, ev: Event): void;
-    _ChangeColor(this: HTMLInputElement, ev: Event): void;
-    _ClickExtended(this: HTMLButtonElement, ev: Event): void;
-    _ClickTighten(this: HTMLButtonElement, ev: Event): void;
-    _ClickLayering(this: HTMLButtonElement, ev: Event): void;
-    _ClickColors(this: HTMLButtonElement, ev: Event): void;
-    _ClickUndress(this: HTMLButtonElement, ev: Event): void;
-    _ClickAccept(this: HTMLButtonElement, ev: Event): void;
-    _ClickExit(this: HTMLButtonElement, ev: Event): void;
-    _ClickUpload(this: HTMLButtonElement, ev: Event): void;
-    _ClickDownload(this: HTMLButtonElement, ev: Event): void;
-    _ClickExpand(this: HTMLButtonElement, ev: Event): void;
-    _ClickProperty(this: HTMLButtonElement, ev: Event): void;
-    _ClickAddProperty(this: HTMLButtonElement, ev: Event): void;
-    _ClickRemoveProperty(this: HTMLButtonElement, ev: Event): void;
-    _ClickPadlock(this: HTMLButtonElement, ev: Event): void;
-    _ClickAsset(this: HTMLButtonElement, ev: Event): void;
-    _ClickRadio(this: HTMLButtonElement, ev: Event): void;
     /**
-     * private
+     * @private
+     * @type {(this: HTMLInputElement, ev: Event) => void}
+     */
+    _ClickPrivate: (this: HTMLInputElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLInputElement, ev: Event) => void}
+     */
+    _InputLayering: (this: HTMLInputElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLInputElement, ev: Event) => void}
+     */
+    _ChangeName: (this: HTMLInputElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLTextAreaElement, ev: Event) => void}
+     */
+    _ChangeDescription: (this: HTMLTextAreaElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLTextAreaElement | HTMLInputElement, ev: Event) => void}
+     */
+    _InputDescription: (this: HTMLTextAreaElement | HTMLInputElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLInputElement, ev: Event) => void}
+     */
+    _ChangeColor: (this: HTMLInputElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickExtended: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickTighten: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickLayering: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickColors: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickUndress: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickAccept: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickExit: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickUpload: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickDownload: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickExpand: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickProperty: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickAddProperty: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickRemoveProperty: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickPadlock: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickAsset: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: Event) => void}
+     */
+    _ClickRadio: (this: HTMLButtonElement, ev: Event) => void;
+    /**
+     * @private
      * @this {HTMLInputElement}
      */
     _InputSearch: (this: HTMLInputElement) => Promise<void>;
     /**
-     * private
+     * @private
      * @type {(this: HTMLInputElement, ev: Event) => Promise<void>}
      */
     _InputSearchEffect: (this: HTMLInputElement, ev: Event) => Promise<void>;
-    _ClickAsciiDescription(this: HTMLInputElement, ev: Event): void;
-    _ClickGroup(this: HTMLButtonElement, ev: PointerEvent): void;
     /**
-     * private
+     * @private
+     * @type {(this: HTMLInputElement, ev: Event) => void}
+     */
+    _ClickAsciiDescription: (this: HTMLInputElement, ev: Event) => void;
+    /**
+     * @private
+     * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+     */
+    _ClickGroup: (this: HTMLButtonElement, ev: PointerEvent) => void;
+    /**
+     * @private
      * @type {(this: HTMLInputElement, ev: FocusEvent) => Promise<void>}
      */
     _FocusSearchAsset: (this: HTMLInputElement, ev: FocusEvent) => Promise<void>;
     /**
-     * private
+     * @private
      * @type {(this: HTMLInputElement, ev: FocusEvent) => Promise<void>}
      */
     _FocusSearch: (this: HTMLInputElement, ev: FocusEvent) => Promise<void>;
 };
 declare var CraftingElements: {
     /**
-     * private
+     * @private
      * @param {string} id
      * @param {string} controls
      * @param {string} placeholder
      * @param {"asset" | "lock" | "effect"} type
      * @returns {HTMLInputElement}
      */
-    _SearchInput(id: string, controls: string, placeholder: string, type: "asset" | "lock" | "effect"): HTMLInputElement;
+    _SearchInput: (id: string, controls: string, placeholder: string, type: "asset" | "lock" | "effect") => HTMLInputElement;
     /**
      * @type {Map<"ALL" | AssetGroupItemName, readonly HTMLOptionElement[]>}
      */
     _SearchCache: Map<"ALL" | AssetGroupItemName, readonly HTMLOptionElement[]>;
     /**
-     * private
+     * @private
      * @param {string} id
      * @param {(this: HTMLButtonElement, ev: Event) => any} onClick
      * @param {null | Asset} asset
@@ -271,12 +374,12 @@ declare var CraftingElements: {
      * @param {boolean} first
      * @returns {HTMLButtonElement}
      */
-    _RadioButton(id: string, onClick: (this: HTMLButtonElement, ev: Event) => any, asset: null | Asset, attributes?: null | Partial<Record<string, string | number | boolean>>, label?: null | string, children?: null | readonly (string | Node)[], first?: boolean): HTMLButtonElement;
+    _RadioButton: (id: string, onClick: (this: HTMLButtonElement, ev: Event) => any, asset: null | Asset, attributes?: null | Partial<Record<string, string | number | boolean>>, label?: null | string, children?: null | readonly (string | Node)[], first?: boolean) => HTMLButtonElement;
     /**
      * @param {string} id
      * @param {CraftingPropertyType} property
      */
-    _PropertyListItem(id: string, property: CraftingPropertyType): HTMLLIElement;
+    _PropertyListItem: (id: string, property: CraftingPropertyType) => HTMLLIElement;
 };
 /**
  * Loads the club crafting room in slot selection mode, creates a dummy character for previews
@@ -284,7 +387,33 @@ declare var CraftingElements: {
  */
 declare function CraftingLoad(): Promise<void>;
 /**
- * Update the crafting character preview image, applies the item on all possible body parts
+ * All body areas a craft can be used on, since one craft can fit several assets (gags, ropes...)
+ * @param {null | CraftingItemSelected} craft - The craft being edited
+ * @returns {Set<AssetGroupName>} - The dynamic group names of every eligible asset
+ */
+declare function CraftingEligibleGroups(craft: null | CraftingItemSelected): Set<AssetGroupName>;
+/**
+ * Whether an item in the item list can be crafted for a body area, checking all of its assets and not just the first,
+ * so a hemp rope also shows for the mouth (rope gag) or the bed (bed ropes)
+ * @param {string} itemName - The item's name in {@link CraftingAssets}
+ * @param {string} groupName - The dynamic group name of the picked body area
+ * @returns {boolean}
+ */
+declare function CraftingItemFitsGroup(itemName: string, groupName: string): boolean;
+/**
+ * The one asset the preview wears, so a craft that fits many areas (ropes...) isn't drawn on all of them at once
+ * @param {null | CraftingItemSelected} craft - The craft being edited
+ * @param {null | string} pickedGroup - The dynamic group name of the body area picked on the preview, if any
+ * @returns {null | Asset} - The asset for the picked area if the craft fits there, else the craft's first asset
+ */
+declare function CraftingPreviewAsset(craft: null | CraftingItemSelected, pickedGroup: null | string): null | Asset;
+/**
+ * The body area picked on the preview's grid, if any
+ * @returns {null | string} - Its dynamic group name
+ */
+declare function CraftingPickedGroup(): null | string;
+/**
+ * Update the crafting character preview image, applies the item on the picked body area or its first one
  */
 declare function CraftingUpdatePreview(): void;
 /**
@@ -300,6 +429,12 @@ declare function CraftingKeyDown(ev: KeyboardEvent): boolean;
 declare function CraftingPaste(ev: ClipboardEvent): void;
 /** @type {ScreenUnloadHandler} */
 declare function CraftingUnload(): void;
+/**
+ * Clear the craft's item while keeping its name and description, so it can be moved to a different item.
+ * The craft can't be saved again until a new item is picked.
+ * @param {null | CraftingItemSelected} craft - The craft being edited
+ */
+declare function CraftingClearAsset(craft?: null | CraftingItemSelected): void;
 /**
  * Update {@link CraftingSelectedItem.ItemProperties} with a select few properties from the passed item.
  * @param {Item} item - The item whose properties should be copied.

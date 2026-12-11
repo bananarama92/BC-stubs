@@ -35,7 +35,7 @@ declare let RhythmGameImage: {
     key_white_up: HTMLImageElement;
     /** @type {HTMLImageElement} */
     key_white_down: HTMLImageElement;
-    preload(): void;
+    preload: () => void;
 };
 /**
  * Rhythm game audio object: Handles loading audio and starting the music
@@ -52,8 +52,8 @@ declare let RhythmGameAudio: {
     /**
      * @param {number} offset
      */
-    play(offset: number): void;
-    stop(): void;
+    play: (offset: number) => void;
+    stop: () => void;
 };
 /**
  * Rhythm game chart object: Handles loading chart, parsing xml, caching chart for rendering and judging.
@@ -105,7 +105,7 @@ declare let RhythmGameChart: {
         time: number;
         data: number;
     }[];
-    preload(): void;
+    preload: () => void;
     load: () => void;
 };
 /**
@@ -134,14 +134,14 @@ declare let RhythmGameKey: {
          *
          * @param {KeyboardEvent} event
          */
-        handleEvent(event: KeyboardEvent): void;
+        handleEvent: (event: KeyboardEvent) => void;
     };
     keyUpEvent: {
         /**
          *
          * @param {KeyboardEvent} event
          */
-        handleEvent(event: KeyboardEvent): void;
+        handleEvent: (event: KeyboardEvent) => void;
     };
 };
 /**
@@ -201,7 +201,7 @@ declare let RhythmGameScript: {
      * @param {number} noteID
      * @param {string} judge
      */
-    setJudge(noteID: number, judge: string): void;
+    setJudge: (noteID: number, judge: string) => void;
     /**
      * @param {number} timeDiff
      * @returns {'early miss' | 'early great' | 'early perfect' | 'late perfect' | 'late great' | 'late miss' | undefined}

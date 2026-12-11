@@ -377,9 +377,10 @@ declare function ExtendedItemBuildChatMessageDictionary<OptionType extends Exten
  * Generally used for getting a chat prefix for extended item buttons with custom functionality.
  * @param {string} Name - The name of the pseudo-type
  * @param {ExtendedItemData<any>} Data - The extended item data
+ * @param {Character} C
  * @returns {string} The dialogue prefix for the custom chatroom messages
  */
-declare function ExtendedItemCustomChatPrefix(Name: string, Data: ExtendedItemData<any>): string;
+declare function ExtendedItemCustomChatPrefix(Name: string, Data: ExtendedItemData<any>, C: Character): string;
 /**
  * Gather and return all subscreen properties of the passed option.
  * @param {Item} item - The item in question
@@ -478,7 +479,7 @@ declare const ExtendedItemTighten: {
      * @param {Item} item The item in question
      * @param {RectTuple} buttonCoords A 4-tuple with the buttons coordinates
      */
-    Draw<Option extends ExtendedItemOption>({ asset }: ExtendedItemData<Option>, item: Item, buttonCoords: RectTuple): void;
+    Draw: <Option extends ExtendedItemOption>({ asset }: ExtendedItemData<Option>, item: Item, buttonCoords: RectTuple) => void;
     /**
      * Click function for tightening/loosening.
      * @param {ExtendedItemData<any>} data The extended item data
@@ -486,5 +487,5 @@ declare const ExtendedItemTighten: {
      * @param {RectTuple} buttonCoords A 4-tuple with the buttons coordinates
      * @returns {boolean} Whether the button was clicked or not
      */
-    Click({ asset }: ExtendedItemData<any>, item: Item, buttonCoords: RectTuple): boolean;
+    Click: ({ asset }: ExtendedItemData<any>, item: Item, buttonCoords: RectTuple) => boolean;
 };

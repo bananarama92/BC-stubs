@@ -65,6 +65,8 @@ declare namespace Alpha {
 		 * If empty or not present, the alpha masks will be applied to every layer underneath the present one.
 		 */
 		readonly Group?: readonly AssetGroupName[];
+		/** A group mask that only applies while the layer defining it is fully opaque. */
+		readonly RequireOpaqueLayer?: boolean;
 		/**
 		 * A list of the extended types that the given alpha masks should be applied to.
 		 * If empty or not present, the alpha masks will be applied regardless of the extended type.

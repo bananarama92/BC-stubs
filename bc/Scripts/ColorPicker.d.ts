@@ -104,7 +104,7 @@ declare var ColorPicker: {
     /**
      * A weakmap mapping color picker root elements to their respective {@link ScreenResizeHandler} shape
      * @readonly
-     * private
+     * @private
      * @type {WeakMap<Element, Readonly<RectTuple>>}
      */
     _shapes: WeakMap<Element, Readonly<RectTuple>>;
@@ -112,30 +112,85 @@ declare var ColorPicker: {
      * @readonly
      */
     eventListeners: {
-        inputColor(this: HTMLInputElement | HTMLColorTintElement, ev: Event): void;
-        focusColor(this: HTMLInputElement, ev: FocusEvent): void;
-        blurColor(this: HTMLInputElement | HTMLColorTintElement, ev: FocusEvent): void;
-        inputFieldset(this: HTMLFieldSetElement, ev: Event): void;
-        changeRadio(this: HTMLInputElement, ev: Event): void;
-        pointerupRadio(this: HTMLInputElement, ev: PointerEvent): void;
-        keydownRadio(this: HTMLInputElement, ev: KeyboardEvent): void;
-        clickSaveColor(this: HTMLButtonElement, ev: PointerEvent): void;
-        clickExit(this: HTMLButtonElement, ev: PointerEvent): void;
-        clickReset(this: HTMLButtonElement, ev: PointerEvent): void;
-        clickCopy(this: HTMLButtonElement, ev: PointerEvent): void;
-        clickPaste(this: HTMLButtonElement, ev: PointerEvent): void;
+        /** @type {(this: HTMLInputElement | HTMLColorTintElement, ev: Event) => void} */
+        inputColor: (this: HTMLInputElement | HTMLColorTintElement, ev: Event) => void;
+        /** @type {(this: HTMLInputElement, ev: FocusEvent) => void} */
+        focusColor: (this: HTMLInputElement, ev: FocusEvent) => void;
+        /** @type {(this: HTMLInputElement | HTMLColorTintElement, ev: FocusEvent) => void} */
+        blurColor: (this: HTMLInputElement | HTMLColorTintElement, ev: FocusEvent) => void;
+        /**
+         * Perform a color or opacity change originating from manually dispatched events by the underlying inputs.
+         * Execute the logic on the fieldset because the states of the underlying inputs are _very_ strongly intertwined.
+         *
+         * See {@link ColorPicker.blurColor.inputItemColor} for the (default) callback responsible for coupling the input changes to `ItemColor...` variable states.
+         * @type {(this: HTMLFieldSetElement, ev: Event) => void}
+         */
+        inputFieldset: (this: HTMLFieldSetElement, ev: Event) => void;
+        /**
+         * Load a saved color or revert back to the item's initial color
+         * @type {(this: HTMLInputElement, ev: Event) => void}
+         */
+        changeRadio: (this: HTMLInputElement, ev: Event) => void;
+        /**
+         * Ensure that mouse clicks close the saved color menu.
+         * Put this here rather than in `change` in order to prevent keyboard navigation from auto-closing the menu upon triggering a change.
+         * @type {(this: HTMLInputElement, ev: PointerEvent) => void}
+         */
+        pointerupRadio: (this: HTMLInputElement, ev: PointerEvent) => void;
+        /**
+         * Ensure that `Enter` and `Space` key presses close the saved color menu while focused.
+         * @type {(this: HTMLInputElement, ev: KeyboardEvent) => void}
+         */
+        keydownRadio: (this: HTMLInputElement, ev: KeyboardEvent) => void;
+        /**
+         * Save the current RGB color to the player's saved color list
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        clickSaveColor: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Exit the screen while triggering a save.
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        clickExit: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Revert to the item's default color and opacity.
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        clickReset: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Copy the current color.
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        clickCopy: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Paste the current color.
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        clickPaste: (this: HTMLButtonElement, ev: PointerEvent) => void;
         /**
          * The default input listener responsible for coupling any slider input changes to the states of `ColorPicker...` variables.
          * @type {ColorPickerInitOptions["onInput"]}
          */
-        inputItemColor(elem: any, ev: any): void;
-        focusoutFieldset(this: HTMLFieldSetElement, ev: FocusEvent): void;
-        clickComboBox(this: HTMLButtonElement, ev: PointerEvent): void;
-        focusComboLabel(this: HTMLElement, ev: FocusEvent): void;
+        inputItemColor: ColorPickerInitOptions["onInput"];
+        /**
+         * Focusout listener for the saved color menu. Automatically closes the menu upon losing focus.
+         * @type {(this: HTMLFieldSetElement, ev: FocusEvent) => void}
+         */
+        focusoutFieldset: (this: HTMLFieldSetElement, ev: FocusEvent) => void;
+        /**
+         * Click listener for opening the saved color menu.
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        clickComboBox: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Blur the label children upon receiving focus
+         * @type {(this: HTMLElement, ev: FocusEvent) => void}
+         */
+        focusComboLabel: (this: HTMLElement, ev: FocusEvent) => void;
     };
     /**
      * Unpack and validate the {@link HTMLFieldSetElement.elements} of the passed `fieldset[name='color-picker']` element.
-     * private
+     * @private
      * @param {HTMLFieldSetElement} fieldset
      * @param {null | { checkValidity?: boolean }} options
      */
@@ -168,7 +223,7 @@ declare var ColorPicker: {
     create(id: null | string, options?: null | Pick<ColorPickerInitOptions, "colorState" | "onInput">): HTMLFieldSetElement;
     /**
      * {@link ColorPicker.setColor} helper for parsing color values (be it stringified or as HSV)
-     * private
+     * @private
      * @param {Pick<ColorPickerColorInput, "colorString" | "hsv">} value
      * @param {null | HTMLInputElement} outputInput - Current text input, used when `value` carries neither a string nor an HSV color
      * @param {null | number} opacity - Opacity byte in `[0, 255]`. `255` and `null` leave the color without an alpha byte
@@ -180,7 +235,7 @@ declare var ColorPicker: {
     };
     /**
      * {@link ColorPicker.setColor} helper for parsing opacity values
-     * private
+     * @private
      * @param {Pick<ColorPickerColorInput, "opacity" | "colorString">} value
      * @param {null | HTMLInputElement} [opacityInput] - Slider whose min, max, and disabled state clamp the result. Omitted, the byte is clamped to `[0, 255]`
      * @param {null | { overrideEditOpacity?: boolean }} options
@@ -200,7 +255,7 @@ declare var ColorPicker: {
         dispatch?: boolean;
     }): void;
     /**
-     * private
+     * @private
      * @type {WeakMap<Element, Readonly<Pick<ItemColorStateType, "initialColors" | "initialOpacity">>>}
      * Object for storing the initial color & opacity state of each color picker `.screen`.
      * Need this as the DOM inputs can store up two values (`value` and `defaultValue`), but lacks an easy way of storing a third one (the initial value).
