@@ -103,9 +103,10 @@ declare function DrawGetImage(url: string): ImageBitmap | undefined;
  * @param {boolean} Animated - Whether or not animations should be played
  * @param {number} AnimFactor
  * @param {boolean} Orgasm - Whether or not the meter is in recover from orgasm mode
+ * @param {CanvasRenderingContext2D} [Canvas] - Canvas to draw onto. Defaults to `MainCanvas`
  * @returns {void} - Nothing
  */
-declare function DrawArousalGlow(X: number, Y: number, Zoom: number, Level: number, Animated: boolean, AnimFactor: number, Orgasm: boolean): void;
+declare function DrawArousalGlow(X: number, Y: number, Zoom: number, Level: number, Animated: boolean, AnimFactor: number, Orgasm: boolean, Canvas?: CanvasRenderingContext2D): void;
 /**
  * Draws the arousal meter on screen
  * @param {number} X - Position of the meter on the X axis
@@ -114,29 +115,36 @@ declare function DrawArousalGlow(X: number, Y: number, Zoom: number, Level: numb
  * @param {number} Progress - Current progress of the arousal meter
  * @param {boolean} Automatic - Wheter or not the arousal is in automatic mode
  * @param {boolean} Orgasm - Whether or not the meter is in recover from orgasm mode
+ * @param {CanvasRenderingContext2D} [Canvas] - Canvas to draw onto. Defaults to `MainCanvas`
  * @returns {void} - Nothing
  */
-declare function DrawArousalThermometer(X: number, Y: number, Zoom: number, Progress: number, Automatic: boolean, Orgasm: boolean): void;
+declare function DrawArousalThermometer(X: number, Y: number, Zoom: number, Progress: number, Automatic: boolean, Orgasm: boolean, Canvas?: CanvasRenderingContext2D): void;
 /**
  * Draw the arousal meter next to the player if it is allowed by the character and visible for the player
  * @param {Character} C - Character for which to potentially draw the arousal meter
  * @param {number} X - Position of the meter on the X axis
  * @param {number} Y - Position of the meter on the Y axis
  * @param {number} Zoom - Zoom factor
+ * @param {CanvasRenderingContext2D} [canvas] - Canvas to draw onto. Defaults to `MainCanvas`
  * @returns {void} - Nothing
  */
-declare function DrawArousalMeter(C: Character, X: number, Y: number, Zoom: number): void;
+declare function DrawArousalMeter(C: Character, X: number, Y: number, Zoom: number, canvas?: CanvasRenderingContext2D): void;
+declare function DrawCharacter(C: Character, X: number, Y: number, Zoom: number, options?: DrawCharacterOptions): void;
+declare function DrawCharacter(C: Character, X: number, Y: number, Zoom: number, IsHeightResizeAllowed?: boolean, DestCanvas?: CanvasRenderingContext2D): void;
 /**
- * Refreshes the character if not all images are loaded and draw the character canvas on the main game screen
- * @param {Character} C - Character to draw
- * @param {number} X - Position of the character on the X axis
- * @param {number} Y - Position of the character on the Y axis
- * @param {number} Zoom - Zoom factor
- * @param {boolean} [IsHeightResizeAllowed=true] - Whether or not the settings allow for the height modifier to be applied
- * @param {CanvasRenderingContext2D} [DrawCanvas] - The canvas to draw to; If undefined `MainCanvas` is used
- * @returns {void} - Nothing
+ * Draw the character's name
+ * @param {Character} C
+ * @param {number} X
+ * @param {number} Y
+ * @param {number} Zoom
+ * @param {object} [options]
+ * @param {CanvasRenderingContext2D} [options.canvas]
+ * @param {number} [options.fontSizeZoom]
  */
-declare function DrawCharacter(C: Character, X: number, Y: number, Zoom: number, IsHeightResizeAllowed?: boolean, DrawCanvas?: CanvasRenderingContext2D): void;
+declare function DrawCharacterName(C: Character, X: number, Y: number, Zoom: number, options?: {
+    canvas?: CanvasRenderingContext2D;
+    fontSizeZoom?: number;
+}): void;
 /**
  * Draws an asset group zone outline over the character
  * @param {Character} C - Character for which to draw the zone
@@ -148,9 +156,10 @@ declare function DrawCharacter(C: Character, X: number, Y: number, Zoom: number,
  * @param {string} Color - Color of the zone outline
  * @param {number} [Thickness] - Thickness of the outline
  * @param {string} [FillColor] - If non-empty, the color to fill the rectangle with
+ * @param {CanvasRenderingContext2D} [canvas] - Canvas to draw onto. Defaults to `MainCanvas`
  * @returns {void} - Nothing
  */
-declare function DrawAssetGroupZone(C: Character, Zone: readonly RectTuple[], Zoom: number, X: number, Y: number, HeightRatio: number, Color: string, Thickness?: number, FillColor?: string): void;
+declare function DrawAssetGroupZone(C: Character, Zone: readonly RectTuple[], Zoom: number, X: number, Y: number, HeightRatio: number, Color: string, Thickness?: number, FillColor?: string, canvas?: CanvasRenderingContext2D): void;
 /**
  * Return a semi-transparent copy of a canvas
  * @param {HTMLCanvasElement} Canvas - source
@@ -309,9 +318,10 @@ declare const DrawingGetTextSize: MemoizedFunction<(Text: string, width: number)
  * @param {number} Y - Position of the text on the Y axis
  * @param {string} Color - Color of the text
  * @param {string} [BackColor] - Color of the background
+ * @param {CanvasRenderingContext2D} [canvas] - Canvas to draw onto. Defaults to `MainCanvas`
  * @returns {void} - Nothing
  */
-declare function DrawText(Text: string, X: number, Y: number, Color: string, BackColor?: string): void;
+declare function DrawText(Text: string, X: number, Y: number, Color: string, BackColor?: string, canvas?: CanvasRenderingContext2D): void;
 /**
  * Draws a button component
  * @param {number} Left - Position of the component from the left of the canvas
@@ -376,9 +386,10 @@ declare function DrawButtonHover(Left: number, Top: number, Width: number, Heigh
  * @param {number} Height - Height of the rectangle
  * @param {string} Color - Color of the rectangle outline
  * @param {number} [Thickness] - Thickness of the rectangle line
+ * @param {CanvasRenderingContext2D} [canvas] - Canvas to draw onto. Defaults to `MainCanvas`
  * @returns {void} - Nothing
  */
-declare function DrawEmptyRect(Left: number, Top: number, Width: number, Height: number, Color: string, Thickness?: number): void;
+declare function DrawEmptyRect(Left: number, Top: number, Width: number, Height: number, Color: string, Thickness?: number, canvas?: CanvasRenderingContext2D): void;
 /**
  * Draws a basic rectangle filled with a given color
  * @param {number} Left - Position of the rectangle from the left of the canvas
@@ -386,9 +397,10 @@ declare function DrawEmptyRect(Left: number, Top: number, Width: number, Height:
  * @param {number} Width - Width of the rectangle
  * @param {number} Height - Height of the rectangle
  * @param {string} Color - Color of the rectangle
+ * @param {CanvasRenderingContext2D} [canvas] - Canvas to draw onto. Defaults to `MainCanvas`
  * @returns {void} - Nothing
  */
-declare function DrawRect(Left: number, Top: number, Width: number, Height: number, Color: string): void;
+declare function DrawRect(Left: number, Top: number, Width: number, Height: number, Color: string, canvas?: CanvasRenderingContext2D): void;
 /**
  * Draws a basic circle
  * @param {number} CenterX - Position of the center of the circle on the X axis
@@ -513,7 +525,7 @@ declare var DrawSkipVFX: {
     /**
      * The list of registered callbacks; see {@link DrawSkipVFX.evaluate}.
      * @readonly
-     * private
+     * @private
      * @type {ScreenCheckCallback[]}
      */
     _list: ScreenCheckCallback[];
@@ -521,14 +533,14 @@ declare var DrawSkipVFX: {
      * Register either a function or a module and/or screen name for which VFX drawing must be skipped
      * @param {(PartialScreenSpecifier | ScreenCheckCallback)[]} args The to-be registered functions/screen-/module names
      */
-    register(...args: (PartialScreenSpecifier | ScreenCheckCallback)[]): void;
+    register: (...args: (PartialScreenSpecifier | ScreenCheckCallback)[]) => void;
     /**
      * Evaluate whether VFX drawing must be skipped for the passed module and screen
      * @param {ModuleType} module The module
      * @param {ScreenName} screen The screen within the module
      * @returns {boolean} Whether VFX drawing must be skipped
      */
-    evaluate(module: ModuleType, screen: ScreenName): boolean;
+    evaluate: (module: ModuleType, screen: ScreenName) => boolean;
 };
 /**
  * Constantly looping draw process. Draws beeps, handles the screen size, handles the current blindfold state and draws the current screen.

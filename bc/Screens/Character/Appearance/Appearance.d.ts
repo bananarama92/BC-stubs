@@ -283,8 +283,9 @@ declare function AppearanceLoad(): Promise<void>;
 declare function AppearanceEnterSearchMode(C: Character): void;
 /**
  * Exit from the search mode
+ * @param {Character} C - The character the appearance is being set for
  */
-declare function AppearanceExitSearchMode(): void;
+declare function AppearanceExitSearchMode(C: Character): void;
 /**
  * Build the buttons in the top menu
  * @returns {void} - Nothing
@@ -350,18 +351,12 @@ declare function AppearancePreviewCleanup(): void;
  * @returns {boolean} - If TRUE the previews will be drawn with the character
  */
 declare function AppearancePreviewUseCharacter(assetGroup: AssetGroup | null): boolean;
-/**
- * Sets an item in the character appearance
- * @param {Character} C - The character whose appearance should be changed
- * @param {AssetGroupName} Group - The name of the corresponding groupr for the item
- * @param {Asset|null} ItemAsset - The asset collection of the item to be changed. Passing a `null` is equivalent to removing an item (see {@link InventoryRemove})
- * @param {null | Readonly<ItemColor>} [NewColor] - The new color (as "#xxyyzz" hex value) for that item
- * @param {null | number} [DifficultyFactor] - The difficulty, on top of the base asset difficulty, that should be assigned
- * to the item
- * @param {null | number} [ItemMemberNumber] - The member number of the player adding the item - defaults to -1
- * @returns {Item | null} - Thew newly created item or `undefined` if the asset does not exist
- */
-declare function CharacterAppearanceSetItem(C: Character, Group: AssetGroupName, ItemAsset: Asset | null, NewColor?: null | Readonly<ItemColor>, DifficultyFactor?: null | number, ItemMemberNumber?: null | number): Item | null;
+declare function CharacterAppearanceSetItem(C: Character, group: AssetGroupName, asset: Asset | null, color?: null | Readonly<ItemColor>, difficultyFactor?: null | number): Item | null;
+declare function CharacterAppearanceSetItem(C: Character, group: AssetGroupName, asset: Asset | null, options: {
+    color?: Readonly<ItemColor>;
+    difficultyFactor?: number;
+    initExtendedItem?: boolean;
+}): Item | null;
 /**
  * Cycle in the appearance assets to find the next item in a group
  * @param {Character} C - The character whose assets are used
@@ -482,11 +477,11 @@ declare function AppearanceItemColor(C: Character, Item: Item, AssetGroup: Asset
 /**
  * Combine two sets of appearance changes from the same base, favouring the newer changes where conflicting
  * @param {readonly Item[]} BaseAppearance - The previous appearance before either of the other two sets of changes were made
- * @param {Item[]} PrevAppearance - The first set of appearance changes
+ * @param {readonly Item[]} PrevAppearance - The first set of appearance changes
  * @param {readonly Item[]} NewAppearance - The second set of appearance changes, overriding any conflicts with the first
  * @returns {Item[]} - The final merged appearance
  */
-declare function CharacterAppearanceResolveAppearance(BaseAppearance: readonly Item[], PrevAppearance: Item[], NewAppearance: readonly Item[]): Item[];
+declare function CharacterAppearanceResolveAppearance(BaseAppearance: readonly Item[], PrevAppearance: readonly Item[], NewAppearance: readonly Item[]): Item[];
 /**
  * Select from two potential changes to an item, preferring the newer if different to the original item
  * @param {Item | undefined} BaseItem - The item before any changes were made

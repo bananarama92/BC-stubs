@@ -929,11 +929,31 @@ declare class DialogMenu<ModeType extends string = string, ClickedObj = any, Pro
      * @satisfies {Record<string, (this: HTMLElement, ev: Event) => any>}
      */
     readonly eventListeners: {
-        _ClickButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickDisabledButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickPaginatePrev(this: HTMLButtonElement, ev: PointerEvent): void;
-        _ClickPaginateNext(this: HTMLButtonElement, ev: PointerEvent): void;
-        _WheelGrid(this: HTMLDivElement, event: WheelEvent): void;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _unexpected_ error is encountered and null otherwise
+         */
+        _ClickButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _expected_ error is encountered and null otherwise
+         */
+        _ClickDisabledButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginatePrev: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginateNext: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Provide more consistent mouse wheel scroll behavior by using browser-independent increments.
+         * @type {(this: HTMLDivElement, event: WheelEvent) => void}
+         */
+        _WheelGrid: (this: HTMLDivElement, event: WheelEvent) => void;
     };
     /**
      * The name of the mode associated with this instance (see {@link DialogMenuMode}).
@@ -953,10 +973,10 @@ declare class DialogMenu<ModeType extends string = string, ClickedObj = any, Pro
     readonly clickStatusCallbacks: Record<string, DialogMenu<string, ClickedObj>["GetClickStatus"]>;
     /**
      * See {@link DialogMenu.shape}
-     * private
+     * @private
      * @type {null | RectTuple}
      */
-    _shape: null | RectTuple;
+    private _shape;
     /**
      * Get or set the position & shape of the current subscreen as defined by the root element.
      *
@@ -990,25 +1010,25 @@ declare class DialogMenu<ModeType extends string = string, ClickedObj = any, Pro
     /**
      * A set with the numeric IDs of to-be run reloads.
      * See {@link DialogMenu.Reload}
-     * private
+     * @private
      * @readonly
      * @type {Set<number>}
      */
-    readonly _reloadQueue: Set<number>;
+    private readonly _reloadQueue;
     /**
      * The highest reload ID currently in use.
      * See {@link DialogMenu.Reload}
-     * private
+     * @private
      * @type {number}
      */
-    _reloadHighestID: number;
+    private _reloadHighestID;
     /**
      * Promise object for queuing reloads, ensuring that they are run consecutively rather than concurrently if multiple calls are invoked (near) simultaneously.
      * See {@link DialogMenu.Reload}
-     * private
+     * @private
      * @type {Promise<boolean>}
      */
-    _reloadPromise: Promise<boolean>;
+    private _reloadPromise;
     /**
      * @param {ModeType} mode The name of the mode associated with this instance
      */
@@ -1157,11 +1177,31 @@ declare class _DialogFocusMenu<ModeType extends string = string, ClickedObj = an
     focusGroup: AssetItemGroup;
 }> extends DialogMenu<ModeType, ClickedObj, PropType> {
     eventListeners: {
-        _ClickPaginatePrev(this: HTMLButtonElement, ev: PointerEvent): void;
-        _ClickPaginateNext(this: HTMLButtonElement, ev: PointerEvent): void;
-        _WheelGrid(this: HTMLDivElement, event: WheelEvent): void;
-        _ClickButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickDisabledButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginatePrev: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginateNext: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Provide more consistent mouse wheel scroll behavior by using browser-independent increments.
+         * @type {(this: HTMLDivElement, event: WheelEvent) => void}
+         */
+        _WheelGrid: (this: HTMLDivElement, event: WheelEvent) => void;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _unexpected_ error is encountered and null otherwise
+         */
+        _ClickButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _expected_ error is encountered and null otherwise
+         */
+        _ClickDisabledButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
     };
     /**
      * Get or set the currently selected group.
@@ -1409,12 +1449,33 @@ declare class _DialogDialogMenu<T extends string> extends DialogMenu<T, DialogLi
     C: Character;
 }> {
     eventListeners: {
-        _ClickButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickDisabledButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickPaginatePrev(this: HTMLButtonElement, ev: PointerEvent): void;
-        _ClickPaginateNext(this: HTMLButtonElement, ev: PointerEvent): void;
-        _WheelGrid(this: HTMLDivElement, event: WheelEvent): void;
-        _ClickMenubarExit(this: HTMLButtonElement, ev: PointerEvent): void;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _unexpected_ error is encountered and null otherwise
+         */
+        _ClickButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _expected_ error is encountered and null otherwise
+         */
+        _ClickDisabledButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginatePrev: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginateNext: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Provide more consistent mouse wheel scroll behavior by using browser-independent increments.
+         * @type {(this: HTMLDivElement, event: WheelEvent) => void}
+         */
+        _WheelGrid: (this: HTMLDivElement, event: WheelEvent) => void;
+        /** @type {(this: HTMLButtonElement, ev: PointerEvent) => void} */
+        _ClickMenubarExit: (this: HTMLButtonElement, ev: PointerEvent) => void;
     };
     ids: Readonly<{
         root: "dialog-dialog";
@@ -1459,11 +1520,31 @@ declare class _DialogSelfMenu<ModeType extends DialogSelfMenuName = DialogSelfMe
     C: PlayerCharacter;
 }> {
     eventListeners: {
-        _ClickButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickDisabledButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickPaginatePrev(this: HTMLButtonElement, ev: PointerEvent): void;
-        _ClickPaginateNext(this: HTMLButtonElement, ev: PointerEvent): void;
-        _WheelGrid(this: HTMLDivElement, event: WheelEvent): void;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _unexpected_ error is encountered and null otherwise
+         */
+        _ClickButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _expected_ error is encountered and null otherwise
+         */
+        _ClickDisabledButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginatePrev: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginateNext: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Provide more consistent mouse wheel scroll behavior by using browser-independent increments.
+         * @type {(this: HTMLDivElement, event: WheelEvent) => void}
+         */
+        _WheelGrid: (this: HTMLDivElement, event: WheelEvent) => void;
         _ClickMenuButton(this: HTMLButtonElement, ev: PointerEvent): void;
         _ClickDisabledMenuButton(this: HTMLButtonElement, ev: PointerEvent): void;
     };
@@ -1502,11 +1583,31 @@ declare class _DialogSelfMenu<ModeType extends DialogSelfMenuName = DialogSelfMe
  */
 declare class _DialogExpressionMenu<ModeType extends DialogSelfMenuName> extends _DialogSelfMenu<ModeType, ExpressionPair> {
     eventListeners: {
-        _ClickButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickDisabledButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickPaginatePrev(this: HTMLButtonElement, ev: PointerEvent): void;
-        _ClickPaginateNext(this: HTMLButtonElement, ev: PointerEvent): void;
-        _WheelGrid(this: HTMLDivElement, event: WheelEvent): void;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _unexpected_ error is encountered and null otherwise
+         */
+        _ClickButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _expected_ error is encountered and null otherwise
+         */
+        _ClickDisabledButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginatePrev: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginateNext: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Provide more consistent mouse wheel scroll behavior by using browser-independent increments.
+         * @type {(this: HTMLDivElement, event: WheelEvent) => void}
+         */
+        _WheelGrid: (this: HTMLDivElement, event: WheelEvent) => void;
         _ClickMenuButton(this: HTMLButtonElement, ev: PointerEvent): void;
         _ClickDisabledMenuButton(this: HTMLButtonElement, ev: PointerEvent): void;
         _expressionRadioGroupClick(this: HTMLButtonElement, ev: PointerEvent): void;
@@ -1543,10 +1644,10 @@ declare class _DialogExpressionMenu<ModeType extends DialogSelfMenuName> extends
     };
     /**
      * See {@link _DialogExpressionMenu.facialExpressions}
-     * private
+     * @private
      * @type {null | Readonly<Partial<Record<ExpressionGroupName, readonly (null | ExpressionName)[]>>>}
      */
-    _facialExpressions: null | Readonly<Partial<Record<ExpressionGroupName, readonly (null | ExpressionName)[]>>>;
+    private _facialExpressions;
     /**
      * Get an object with all UI-configurable expression group names mapped to their respective expressions.
      * @type {Readonly<Partial<Record<ExpressionGroupName, readonly (null | ExpressionName)[]>>>}
@@ -1579,14 +1680,35 @@ declare class _DialogExpressionMenu<ModeType extends DialogSelfMenuName> extends
  */
 declare class _DialogPoseMenu<ModeType extends DialogSelfMenuName> extends _DialogSelfMenu<ModeType, Pose> {
     eventListeners: {
-        _ClickButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickDisabledButton(this: HTMLButtonElement, ev: PointerEvent): null | string;
-        _ClickPaginatePrev(this: HTMLButtonElement, ev: PointerEvent): void;
-        _ClickPaginateNext(this: HTMLButtonElement, ev: PointerEvent): void;
-        _WheelGrid(this: HTMLDivElement, event: WheelEvent): void;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _unexpected_ error is encountered and null otherwise
+         */
+        _ClickButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => null | string}
+         * @returns {string | null} A status message if an _expected_ error is encountered and null otherwise
+         */
+        _ClickDisabledButton: (this: HTMLButtonElement, ev: PointerEvent) => null | string;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginatePrev: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * See {@link DialogMenu.KeyDown}
+         * @type {(this: HTMLButtonElement, ev: PointerEvent) => void}
+         */
+        _ClickPaginateNext: (this: HTMLButtonElement, ev: PointerEvent) => void;
+        /**
+         * Provide more consistent mouse wheel scroll behavior by using browser-independent increments.
+         * @type {(this: HTMLDivElement, event: WheelEvent) => void}
+         */
+        _WheelGrid: (this: HTMLDivElement, event: WheelEvent) => void;
         _ClickMenuButton(this: HTMLButtonElement, ev: PointerEvent): void;
         _ClickDisabledMenuButton(this: HTMLButtonElement, ev: PointerEvent): void;
-        _clickPoseMutuallyExclusive(this: HTMLButtonElement, ev: PointerEvent): void;
+        /** @type {(this: HTMLButtonElement, ev: PointerEvent) => void} */
+        _clickPoseMutuallyExclusive: (this: HTMLButtonElement, ev: PointerEvent) => void;
     };
     ids: Readonly<{
         root: "dialog-pose";
@@ -1601,10 +1723,10 @@ declare class _DialogPoseMenu<ModeType extends DialogSelfMenuName> extends _Dial
     };
     /**
      * See {@link poses}
-     * private
+     * @private
      * @type {null | Readonly<Partial<Record<AssetPoseCategory, readonly Pose[]>>>}
      */
-    _poses: null | Readonly<Partial<Record<AssetPoseCategory, readonly Pose[]>>>;
+    private _poses;
     /**
      * An object mapping all (potentially) button-valid pose categories to their respective poses.
      * @type {Readonly<Partial<Record<AssetPoseCategory, readonly Pose[]>>>}
@@ -1641,10 +1763,10 @@ declare class _DialogSavedExpressionsMenu<ModeType extends DialogSelfMenuName> e
     clickStatusCallbacks: DialogMenu<ModeType, number>["clickStatusCallbacks"];
     /**
      * See {@link expressionPreviews}
-     * private
+     * @private
      * @type {null | (null | Character)[]}
      */
-    _expressionPreviews: null | (null | Character)[];
+    private _expressionPreviews;
     /**
      * @type {readonly (null | Character)[]}
      */
@@ -1759,6 +1881,12 @@ declare function DialogDrawRepositionButton(): void;
  */
 declare function DialogDrawTopMenu(C: Character): void;
 declare var DialogFocusGroup: {
+    /**
+     * Marks the given areas of a body area grid with the same outline the character dialog uses for occupied areas.
+     * @param {string} id - The ID of the body area grid
+     * @param {ReadonlySet<string>} groupNames - The (dynamic) group names of the areas to mark
+     */
+    MarkEquipped(id: string, groupNames: ReadonlySet<string>): void;
     /**
      *
      * @param {string} id - The ID for the to-be created focus group grid

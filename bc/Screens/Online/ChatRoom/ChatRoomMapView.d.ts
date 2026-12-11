@@ -38,10 +38,33 @@ declare var ChatRoomMapViewEditBackup: ServerChatRoomMapData[];
 declare var ChatRoomMapViewUpdatePlayerNext: null | number;
 /** @type {null | number} */
 declare var ChatRoomMapViewUpdateLastMapDataNext: null | number;
-/** @type {null | OnlineCharacter} */
-declare var ChatRoomMapViewFocusedCharacter: null | OnlineCharacter;
-declare var ChatRoomMapViewFocusedCharacterX: number;
-declare var ChatRoomMapViewFocusedCharacterY: number;
+/**
+ * @type {never}
+ * @deprecated Use {@link ChatRoomMapViewHoveredCharacter.C}
+ */
+declare var ChatRoomMapViewFocusedCharacter: never;
+/**
+ * @type {never}
+ * @deprecated Use {@link ChatRoomMapViewHoveredCharacter.X}
+ */
+declare var ChatRoomMapViewFocusedCharacterX: never;
+/**
+ * @type {never}
+ * @deprecated Use {@link ChatRoomMapViewHoveredCharacter.Y}
+ */
+declare var ChatRoomMapViewFocusedCharacterY: never;
+/**
+ * The character a click should act on: the sprite under the cursor, or a shared-tile name tag.
+ * `nameTag` means the label is already drawn, so the sprite nickname and status icons stay hidden.
+ * @type {null | { C: OnlineCharacter, X: number, Y: number, Zoom: number, nameTag?: boolean }}
+ */
+declare var ChatRoomMapViewHoveredCharacter: null | {
+    C: OnlineCharacter;
+    X: number;
+    Y: number;
+    Zoom: number;
+    nameTag?: boolean;
+};
 declare var ChatRoomMapViewSuperPowersActive: boolean;
 declare var ChatRoomMapViewBaseMovementSpeed: number;
 /** @type {null | ChatRoomMapMovement} */
@@ -86,12 +109,13 @@ declare var ChatRoomMapViewKeysPressed: {
 declare var ChatRoomMapViewStartOfKeyPress: number;
 /** @type {Map<number, OnlineCharacter[]>} */
 declare var ChatRoomMapViewCharacterMap: Map<number, OnlineCharacter[]>;
-/** @type {{ C: OnlineCharacter, rect: RectTuple, charX: number, charY: number }[]} */
+/** @type {{ C: OnlineCharacter, rect: RectTuple, charX: number, charY: number, zoom: number }[]} */
 declare var ChatRoomMapViewNameTags: {
     C: OnlineCharacter;
     rect: RectTuple;
     charX: number;
     charY: number;
+    zoom: number;
 }[];
 /** TRUE while an admin picks where the selected teleport pad sends to */
 declare var ChatRoomMapViewTeleportPadPicking: boolean;
@@ -689,6 +713,16 @@ declare function ChatRoomMapViewTetherRelease(): void;
  */
 declare function ChatRoomMapViewTether(): void;
 /**
+ * Returns the screen-space collar/neck point for map tethers using the worn ItemNeck draw origin
+ * (same placement math as DrawCharacter in chat rooms).
+ * @param {Character} C
+ * @param {number} drawX
+ * @param {number} drawY
+ * @param {number} zoom
+ * @returns {[number, number] | null}
+ */
+declare function ChatRoomMapViewGetTetherNeckPoint(C: Character, drawX: number, drawY: number, zoom: number): [number, number] | null;
+/**
  * Draws the leashes tied to tether points, from the characters to the tether points
  * @param {(pos: ChatRoomMapPos) => [x: number, y: number]} toScreen - Gets the screen position of a tile's top left corner
  * @param {number} tileWidth
@@ -777,6 +811,11 @@ declare function ChatRoomMapViewSetSelectedTile(pos: {
     X: number;
     Y: number;
 } | undefined): void;
+/**
+ * Handles right-clicks in the chatroom map view.
+ * @param {PointerEvent} event
+ */
+declare function ChatRoomMapViewRightClick(event: PointerEvent): void;
 /**
  * Builds the rotation, size, color and decal controls for an object on a tile
  * @param {ChatRoomMapPos} pos

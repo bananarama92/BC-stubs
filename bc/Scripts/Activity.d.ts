@@ -104,6 +104,21 @@ declare function ActivityCheckPrerequisite(prereq: ActivityPrerequisite, acting:
  */
 declare function ActivityCheckPrerequisites(activity: Activity, acting: Character | PlayerCharacter, acted: Character | PlayerCharacter, group: AssetGroup): boolean;
 /**
+ * Construct a (directed) block graph for the {@link CharacterItemsForActivity}-generated activity item candidates
+ * @param {readonly Item[]} itemsSubset
+ * @param {readonly Item[]} itemsSuperset
+ * @returns {DirectedGraph<AssetGroupName>}
+ */
+declare function ActivityGetBlockGraph(itemsSubset: readonly Item[], itemsSuperset: readonly Item[]): DirectedGraph<AssetGroupName>;
+/**
+ * Filter (and potentially expand) the passed list of items based on {@link Activity.BlockedItemTarget}.
+ * @param {Item[]} itemCandidates
+ * @param {Activity} activity
+ * @param {Character} C
+ * @returns {Item[]}
+ */
+declare function ActivityResolveBlockedItemTarget(itemCandidates: Item[], activity: Activity, C: Character): Item[];
+/**
  *
  * @param {Character} acting
  * @param {Character} acted
@@ -129,29 +144,23 @@ declare function ActivityAllowedForGroup(character: Character, groupname: AssetG
  */
 declare function ActivityCanBeDone(C: Character, Activity: ActivityName, Group: AssetGroupItemName): boolean;
 /**
- * Calculates the effect of an activity performed on a zone
- * @param {Character} S - The character performing the activity
- * @param {Character} C - The character on which the activity is performed
- * @param {ActivityName | ItemActivity} A - The activity performed
- * @param {AssetGroupItemName} Z - The group/zone name where the activity was performed
- * @param {number} [Count] - If the activity is done repeatedly, this defines the number of times, the activity is done.
- * If you don't want an activity to modify arousal, set this parameter to '0'
- * @param {Asset | null} [Asset] - The asset used to perform the activity
- * @returns {void} - Nothing
+ * Type guard for ItemActivity
+ * @param {unknown} data
+ * @returns {data is ItemActivity}
  */
-declare function ActivityEffect(S: Character, C: Character, A: ActivityName | ItemActivity, Z: AssetGroupItemName, Count?: number, Asset?: Asset | null): void;
+declare function ActivityIsItemActivity(data: unknown): data is ItemActivity;
 /**
- * Used for arousal events that are not activities, such as stimulation events
- * @param {Character} S - The character performing the activity
- * @param {Character} C - The character on which the activity is performed
- * @param {number} Amount - The base amount of arousal to add
- * @param {AssetGroupItemName} Z - The group/zone name where the activity was performed
- * @param {number} [Count] - If the activity is done repeatedly, this defines the number of times, the activity is done.
- * If you don't want an activity to modify arousal, set this parameter to '0'
- * @param {Asset} [Asset] - The asset used to perform the activity
+ * Applies the effect of an activity
+ *
+ * @param {Character} source - The character performing the activity
+ * @param {Character} target - The character on which the activity is performed
+ * @param {Activity|ItemActivity|ActivityName|number} activityOrAmount - The activity performed, or a flat amount of arousal to add
+ * @param {AssetGroupItemName} group - The group where the activity is performed
+ * @param {number} [count] - If the activity is done repeatedly, this defines the number of times the activity is done.
+ * @param {Asset | null} [asset] - The asset used to perform the activity
  * @returns {void} - Nothing
  */
-declare function ActivityEffectFlat(S: Character, C: Character, Amount: number, Z: AssetGroupItemName, Count?: number, Asset?: Asset): void;
+declare function ActivityEffect(source: Character, target: Character, activityOrAmount: Activity | ItemActivity | ActivityName | number, group: AssetGroupItemName, count?: number, asset?: Asset | null): void;
 /**
  * Syncs the player arousal with everyone in chatroom
  * @param {Character} C - The character for which to sync the arousal data
@@ -168,13 +177,13 @@ declare function ActivitySetArousal(C: Character, Progress: number): void;
 /**
  * Sets an activity progress on a timer, activities are capped at MaxProgress
  * @param {Character} C - The character for which to set the timer for
- * @param {null | Activity} Activity - The activity for which the timer is for
- * @param {AssetGroupItemName | "ActivityOnOther"} Zone - The target zone of the activity
+ * @param {Activity | null} Activity - The activity for which the timer is for
+ * @param {AssetGroupItemName} Zone - The target zone of the activity
  * @param {number} Progress - Progress to set
  * @param {Asset | null} [Asset] - The asset used to perform the activity
  * @returns {void} - Nothing
  */
-declare function ActivitySetArousalTimer(C: Character, Activity: null | Activity, Zone: AssetGroupItemName | "ActivityOnOther", Progress: number, Asset?: Asset | null): void;
+declare function ActivitySetArousalTimer(C: Character, Activity: Activity | null, Zone: AssetGroupItemName, Progress: number, Asset?: Asset | null): void;
 /**
  * Draws the arousal progress bar at the given coordinates for every orgasm timer.
  * @param {number} X - Position on the X axis
@@ -245,11 +254,11 @@ declare function ActivityVibratorLevel(C: Character, Level: 0 | 1 | 2 | 3 | 4): 
  * @param {Character} Source - The character who performed the activity
  * @param {Character} Target - The character on which the activity was performed
  * @param {Activity} Activity - The activity performed
- * @param {AssetGroup} Group - The group on which the activity is performed
+ * @param {AssetItemGroup} Group - The group on which the activity is performed
  * @param {Asset | null} [Asset] - The asset used to perform the activity
  * @returns {void} - Nothing
  */
-declare function ActivityRunSelf(Source: Character, Target: Character, Activity: Activity, Group: AssetGroup, Asset?: Asset | null): void;
+declare function ActivityRunSelf(Source: Character, Target: Character, Activity: Activity, Group: AssetItemGroup, Asset?: Asset | null): void;
 /**
  * Build the chat tag needed for lookup in ActivityDictionary.csv
  * @param {Character} character

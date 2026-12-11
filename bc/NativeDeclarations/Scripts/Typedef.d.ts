@@ -36,6 +36,23 @@ type ScalarType = null | string | boolean | number;
  */
 type SafePromise<T> = Promise<T>;
 
+/**
+ * A successful {@link Result}. `value` is available and `error` is null.
+ */
+type OkResult<T, E extends Error = Error> = Result<T, E> & { value: T, error: null };
+
+/**
+ * A failed {@link Result}. `error` is available and `value` is null.
+ */
+type ErrResult<T, E extends Error = Error> = Result<T, E> & { value: null, error: E };
+
+/**
+ * A {@link Result} that has either succeeded or failed.
+ *
+ * `ok()` and `err()` narrow `value` and `error` from either outcome.
+ */
+type ResultOf<T, E extends Error = Error> = OkResult<T, E> | ErrResult<T, E>;
+
 // GL shim
 
 /**
@@ -1376,7 +1393,7 @@ interface Asset {
 	readonly BuyGroup?: string;
 	readonly Effect: readonly EffectName[];
 	readonly Bonus?: AssetBonusName;
-	readonly Block?: readonly AssetGroupItemName[];
+	readonly Block: readonly AssetGroupItemName[];
 	readonly Expose: readonly AssetGroupItemName[];
 	readonly Hide?: readonly AssetGroupName[];
 	readonly HideItem?: readonly AssetFullName[];
@@ -1426,7 +1443,7 @@ interface Asset {
 	readonly ExpressionTrigger?: readonly ExpressionTrigger[];
 	readonly RemoveItemOnRemove: readonly RemoveOnItemRemove[];
 	readonly AllowEffect?: readonly EffectName[];
-	readonly AllowBlock?: readonly AssetGroupItemName[];
+	readonly AllowBlock: readonly AssetGroupItemName[];
 	readonly AllowHide?: readonly AssetGroupName[];
 	readonly AllowHideItem?: readonly AssetFullName[];
 	readonly AllowTighten: boolean;
@@ -1575,6 +1592,7 @@ type ActivityNameItem =
 	| "Scratch"
 	| "ThrowItem"
 	| "GagItem"
+	| "MouthBlockedItem"
 ;
 
 type ActivityName = ActivityNameBasic | ActivityNameItem;
@@ -1585,7 +1603,7 @@ type ActivityPrerequisite =
 	`TargetNeeds-${ActivityNameItem}` |
 	"TargetCanUseTongue" | "TargetKneeling" | "TargetMouthBlocked" | "TargetMouthOpen" | "TargetZoneAccessible" | "TargetZoneNaked" |
 	"UseArms" | "UseFeet" | "UseHands" | "UseMouth" | "UseTongue" | "VulvaEmpty" | "ZoneAccessible" | "ZoneNaked" |
-	"Sisters" | "Brothers" | "SiblingsWithDifferentGender" | "SiblingsNeutral" | "Collared"
+	"Sisters" | "Brothers" | "SiblingsWithDifferentGender" | "SiblingsNeutral" | "Collared" | "MouthBlocked"
 ;
 
 interface Activity {
@@ -1596,6 +1614,24 @@ interface Activity {
 	Prerequisite: ActivityPrerequisite[];
 	Target: AssetGroupItemName[];
 	TargetSelf?: AssetGroupItemName[] | true;
+	/**
+	 * Determines which item(s) are elligble for a `Needs-${}` or `TargetNeeds-${}` activities when dealing with multiple item candidates:
+	 * * `outer`: Pick the item candidates not blocked by any other candidates.
+	 *   Can be used for letting gag-based activities use the outer gag.
+	 * * `outerFuzzy`: Like `outer`, but if the candidates are blocked by any other worn non-candidates then those are used instead; promoting them to candidates.
+	 *   Can be used for letting gag-based activities use the outer gag or, if it's blocked by something like a hood, use that instead.
+	 * * `outerStrict`: Like `outer`, but if the candidates are blocked by any other worn non-candidates then they are invalidated.
+	 * * `inner`: Pick the item candidates not blocking any other candidates.
+	 *   Can be used for letting gag-based activites use the inner gag.
+	 * * `innerFuzzy`: Like `inner`, but if the candidates are blocking any other worn non-candidates then those are used instead; promoting them to candidates.
+	 *   Can be used for letting gag-based activites use the inner gag or, if there's a non-gagging gag underneath (e.g. the medical mask), use that instead.
+	 * * `innerStrict`: Like `inner`, but if the candidates are blocking any other worn non-candidates then they are invalidated.
+	 * * `all`: All item candidates are considered elligble.
+	 *
+	 * @default
+	 * "outerStrict"
+	 */
+	BlockedItemTarget?: "inner" | "outer" | "innerFuzzy" | "outerFuzzy" | "innerStrict" | "outerStrict" | "all";
 	/** used for setting {@link ExtendedItemAutoPunishHandled} */
 	MakeSound?: boolean;
 	/** An action that trigger when that activity is used */
@@ -1622,13 +1658,34 @@ type ItemColor = BCColor | BCColor[];
 /**
  * An item is a pair of asset and its dynamic properties that define a worn asset.
  *
- * See the {@link InventoryItem} namespace for item construction helpers.
+ * See the {@link AppearanceItem} namespace for item construction helpers.
  */
 interface Item {
-	Asset: Asset;
+	/** The underlying asset */
+	readonly Asset: Asset;
+	/**
+	 * The item's color of length {@link Asset.ColorableLayerCount}.
+	 *
+	 * See {@link Asset.DefaultColor} for the default value.
+	 */
 	Color: BCColor[];
+	/**
+	 * The item's struggle difficulty.
+	 *
+	 * See {@link Asset.Difficulty} for the default value.
+	 */
 	Difficulty: number;
+	/**
+	 * Optional crafting data.
+	 *
+	 * Absent by default.
+	 */
 	Craft?: CraftingPartialItem;
+	/**
+	 * Any other miscellaneous item data.
+	 *
+	 * Defaults to {@link ExtendedItemInit}-specific properties for extended items and is empty otherwise.
+	 */
 	Property: ItemProperties;
 }
 
@@ -1761,12 +1818,11 @@ type ScreenResizeHandler = (load: boolean) => void;
 type ScreenExitHandler = VoidHandler;
 
 interface ScreenFunctions {
-	// Required
 	/**
 	 * Called each frame
 	 * @param {number} time - The current time for frame
 	 */
-	Run: ScreenRunHandler;
+	Run?: ScreenRunHandler;
 	/**
 	 * Called if the user presses the mouse button or touches the touchscreen on the canvas
 	 * @param {PointerEvent} event - The event that triggered this
@@ -1791,9 +1847,13 @@ interface ScreenFunctions {
 	 * Called if the user clicks on the canvas
 	 * @param {PointerEvent} event - The event that triggered this
 	 */
-	Click: MouseEventListener;
+	Click?: MouseEventListener;
+	/**
+	 * Called on a canvas right-click
+	 * @param {PointerEvent} event - The event that triggered this
+	 */
+	RightClick?: MouseEventListener;
 
-	// Optional
 	/** Called when screen is loaded using `CommonSetScreen` */
 	Load?: ScreenLoadHandler
 	/** Called when this screen is being replaced */
@@ -1973,7 +2033,21 @@ interface Character {
 	Money: number;
 	Inventory: InventoryItem[];
 	InventoryData?: string;
-	Appearance: Item[];
+	/**
+	 * @private
+	 * @see {@link Character.Appearance}
+	 */
+	_Appearance: readonly Item[];
+	/**
+	 * The items worn by the character.
+	 *
+	 * Should not be assigned or mutated directly; use one of the following four functions instead:
+	 * * {@link InventoryRemove} for item deletion
+	 * * {@link InventoryWear} for the construction and equipping of new items (via {@link CharacterAppearanceSetItem})
+	 * * {@link InventoryWearItems} for the equipping of pre-constructed items
+	 * * {@link InventoryReplaceAppearance} for replacing the entire character appearance with something new
+	 */
+	readonly Appearance: readonly Item[];
 	/**
 	 * @private
 	 * @see {@link Character.Stage}
@@ -2196,7 +2270,7 @@ interface Character {
 	HasTints: () => boolean;
 	GetTints: () => RGBAColor[];
 	HasAttribute: (attribute: AssetAttribute) => boolean;
-	DrawAppearance: Item[];
+	DrawAppearance: readonly Item[];
 	AppearanceLayers?: Mutable<AssetLayer>[];
 	AppearanceMasks?: AssetLayer[];
 	Hooks: Map<CharacterHook, Map<string, () => void>> | null;
@@ -2264,7 +2338,7 @@ interface Character {
 
 	// Properties created in other places
 	ArousalSettings: ArousalSettingsType;
-	AppearanceFull?: Item[]; // Private NPCs only
+	AppearanceFull?: readonly Item[]; // Private NPCs only
 	// Online character properties
 	Title?: TitleName;
 	LabelColor?: "" | HexColor;
@@ -2624,6 +2698,8 @@ interface GameplaySettingsType {
 	EnableSafeword: boolean;
 	DisableAutoMaid: boolean;
 	OfflineLockedRestrained: boolean;
+	/** Show the player nickname or name in the browser tab title */
+	ShowNameInTitle: boolean;
 }
 
 interface AudioSettingsType {
@@ -3237,7 +3313,9 @@ interface ExtendedItemData<OptionType extends ExtendedItemOption> {
 	 * To-be initialized properties independent of the selected item module(s).
 	 * Relevant if there are properties that are (near) exclusively managed by {@link ExtendedItemData.scriptHooks} functions.
 	 */
-	baselineProperty: PropertiesNoArray.Item;
+	// FIXME (maybe?): Ban these summation-based numbers as there's no way of knowing what is and isn't already included in their pre-existing sum,
+	// meaning they are at great risk of double counting for successive ExtendedItemInit() calls
+	baselineProperty: Omit<PropertiesNoArray.Item, "Difficulty" | "HeightModifier">;
 	/** The extended item option of the super screen that this archetype was initialized from (if any) */
 	parentOption: null | ExtendedItemOption;
 	/** An interface with element-specific drawing data for a given screen. */
@@ -3320,7 +3398,7 @@ interface AssetDefinitionProperties {
 	 * A list of groups allowed activities
 	 * @see {@link Asset.AllowActivityOn}
 	 */
-	AllowActivityOn?: AssetGroupName[];
+	AllowActivityOn?: AssetGroupItemName[];
 
 	/**
 	 * Items that should be hidden by this item
@@ -4498,6 +4576,26 @@ interface AudioChatAction {
 
 // #region Character drawing
 
+/** What {@link DrawCharacter} draws, besides the position and zoom */
+interface DrawCharacterOptions {
+	/** Whether the character's height modifier is applied. Default: true */
+	respectHeightRatio?: boolean;
+	/** Canvas to draw the avatar to. Defaults to `MainCanvas` */
+	destCanvas?: CanvasRenderingContext2D;
+	/** Whether to draw the character avatar. Default: true */
+	drawAvatar?: boolean;
+	/** Whether to draw the character name. Sensory deprivation can still hide it. Default: true */
+	drawName?: boolean;
+	/** Whether to draw the arousal meter. Default: false */
+	drawArousalMeter?: boolean;
+	/** Whether to draw the chat-game overlay and the hidden-item icon. Default: true */
+	drawOverlay?: boolean;
+	/** Whether to draw the status bubble. Default: false */
+	drawStatusBubble?: boolean;
+	/** Whether to draw the item group zones. Default: false */
+	drawZones?: boolean;
+}
+
 interface TextureAlphaMask {
 	X: number;
 	Y: number;
@@ -5414,12 +5512,12 @@ interface PreviewDrawOptions {
 
 // #region Chat Room Maps
 
-interface ChatRoomView extends Pick<ScreenFunctions,"Resize" | "Run" | "MouseDown" | "MouseUp" | "MouseMove" | "MouseWheel" | "Click" | "Draw" | "KeyDown" | "KeyUp"> {
+interface ChatRoomView extends Required<Pick<ScreenFunctions,"Resize" | "Run" | "MouseDown" | "MouseUp" | "MouseMove" | "MouseWheel" | "Click" | "Draw" | "KeyDown" | "KeyUp">> {
 	Activate?: () => void;
 	Deactivate?: () => void;
-	Draw: () => void;
 	DrawUi: () => void;
 	RoomUpdated?: () => void;
+	RightClick?: (event: PointerEvent) => void;
 	CanStartWhisper?: (C: Character) => boolean;
 	CanLeave?: () => boolean;
 	Screenshot: () => void;
@@ -5462,73 +5560,74 @@ type ChatRoomMapTileType = "Floor" | "FloorExterior" | "Wall" | "Water";
 /** A map doodad stored on the account, such as `Object:100`. */
 type MapDoodadRef = `${"Tile" | "Object" | "Effect"}:${number}`;
 
+// Treat all doodad objects as (immutable) singletons
 interface ChatRoomMapDoodad {
-	DoodadType?: "Tile" | "Object" | "Effect";
-	Type: string;
-	ID: number;
-	Unique?: boolean;
-	Name?: string;
+	readonly DoodadType?: "Tile" | "Object" | "Effect";
+	readonly Type: string;
+	readonly ID: number;
+	readonly Unique?: boolean;
+	readonly Name?: string;
 	/** On load, this doodad is replaced by another doodad with this id */
-	DeprecatedID?: number;
+	readonly DeprecatedID?: number;
 	/** Palette image name. Only shown in the editor. */
-	PaletteImage?: string;
+	readonly PaletteImage?: string;
 }
 
 /** {@link MapDoodadIsPhysicalElement}  */
 interface ChatRoomMapPhysicalElement extends ChatRoomMapDoodad {
-	Style: string;
-	Rotation?: number;
-	TransparencyCutoutHeight?: number;
-	Transparency?: number;
-	OccupiedStyle?: "WoodOpen" | "MetalOpen" | "RoyalDoorOpen" | "SteelDoorOpen" | "GrayDoorOpen" | "BrownDoorOpen";
-	CanEnter?: (direction: ChatRoomMapDirectionWithEmptySpace) => boolean;
-	OnEnter?: () => void;
-	BlockVision?: boolean;
-	BlockHearing?: boolean;
-	Top?: number;
-	Left?: number;
-	Width?: number;
-	Height?: number;
-	CanPlaceOnFloors?: boolean; // default true
-	CanPlaceOnWalls?: boolean; // ex. Banners
-	CanPlaceInWalls?: boolean; // ex. Doors
+	readonly Style: string;
+	readonly Rotation?: number;
+	readonly TransparencyCutoutHeight?: number;
+	readonly Transparency?: number;
+	readonly OccupiedStyle?: "WoodOpen" | "MetalOpen" | "RoyalDoorOpen" | "SteelDoorOpen" | "GrayDoorOpen" | "BrownDoorOpen";
+	readonly CanEnter?: (direction: ChatRoomMapDirectionWithEmptySpace) => boolean;
+	readonly OnEnter?: () => void;
+	readonly BlockVision?: boolean;
+	readonly BlockHearing?: boolean;
+	readonly Top?: number;
+	readonly Left?: number;
+	readonly Width?: number;
+	readonly Height?: number;
+	readonly CanPlaceOnFloors?: boolean; // default true
+	readonly CanPlaceOnWalls?: boolean; // ex. Banners
+	readonly CanPlaceInWalls?: boolean; // ex. Doors
 	/** Its picture joins up with the same objects next to it, so admins can't turn or size it */
-	JoinsNeighbors?: boolean;
+	readonly JoinsNeighbors?: boolean;
 }
 
 /** {@link MapDoodadIsTile}  */
 interface ChatRoomMapTile extends ChatRoomMapPhysicalElement {
-	Type: ChatRoomMapTileType;
+	readonly Type: ChatRoomMapTileType;
 }
 
 /** {@link MapDoodadIsObject}  */
 interface ChatRoomMapObject extends ChatRoomMapPhysicalElement {
-	Type: ChatRoomMapObjectType;
-	Exit?: boolean;
+	readonly Type: ChatRoomMapObjectType;
+	readonly Exit?: boolean;
 	/** The config a cell gets when this object is placed there */
-	DefaultObjectConfig?: ChatRoomMapObjectConfig;
-	AssetGroup?: AssetGroupItemName;
-	AssetName?: AssetName;
-	IsVisible?: () => boolean;
-	BuildImageName?: (X: number, Y: number) => string;
+	readonly DefaultObjectConfig?: ChatRoomMapObjectConfig;
+	readonly AssetGroup?: AssetGroupItemName;
+	readonly AssetName?: AssetName;
+	readonly IsVisible?: () => boolean;
+	readonly BuildImageName?: (X: number, Y: number) => string;
 	/** The color the object is drawn in, the way clothes are colored, opacity included (#RRGGBBAA) */
-	BuildImageColor?: (X: number, Y: number) => HexColor | null;
-	OnClick?: (x: number, y: number) => void;
+	readonly BuildImageColor?: (X: number, Y: number) => HexColor | null;
+	readonly OnClick?: (x: number, y: number) => void;
 	/** Whether admins can make the object a tether point, where leashes can be tied */
-	CanBeTetherPoint?: boolean;
+	readonly CanBeTetherPoint?: boolean;
 	/** Whether admins can turn, size and color the object once placed; default true */
-	CanBeCustomized?: boolean;
+	readonly CanBeCustomized?: boolean;
 	/**
 	 * The layers the object is drawn with, in order, on top of each other.
 	 * Objects that don't list any get a single plain layer when the map data is loaded.
 	 * The plain `<ImageName>.png` is still required for older clients and the object palette.
 	 */
-	Layers?: readonly ChatRoomMapLayer[];
+	readonly Layers?: readonly ChatRoomMapLayer[];
 	/**
 	 * Where admins can put a decal on the object, in pixels of its image: `[left, top, width, height]`.
 	 * The decal is fitted and centered in it, and turns and sizes with the object. Any decal of {@link AssetGetDecals} can go there.
 	 */
-	DecalArea?: RectTuple;
+	readonly DecalArea?: RectTuple;
 }
 
 /**
@@ -5550,12 +5649,12 @@ type ChatRoomMapColorableLayer = Extract<ChatRoomMapLayer, { IsColorable: true }
 
 /** {@link MapDoodadIsEffect}  */
 interface ChatRoomMapEffectStaticLighting extends ChatRoomMapDoodad {
-	Type: "StaticLighting";
-	TypeId: 1,
+	readonly Type: "StaticLighting";
+	readonly TypeId: 1,
 	/**
 	 * R [0; 255], G [0; 255], B [0; 255], A [0.0; 1.0]
 	 */
-	Color: [r: number, g: number, b: number, a: number];
+	readonly Color: [r: number, g: number, b: number, a: number];
 }
 
 type ChatRoomMapObjectConfig = ChatRoomMapSignObjectConfig | ChatRoomMapTeleporterObjectConfig | ChatRoomMapTetherObjectConfig

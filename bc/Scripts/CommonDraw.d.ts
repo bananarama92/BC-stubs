@@ -79,6 +79,13 @@ declare function CommonDrawApplyLayerAlphaMasks(C: Character, layer: AssetLayer,
  */
 declare function CommonDrawResolveLayerColor(C: Character, item: Item, layer: AssetLayer, groupName: AssetGroupName, initialColor?: BCColor): BCColor;
 /**
+ * Resolves an item layer's saved opacity within its allowed range.
+ * @param {Item} item
+ * @param {AssetLayer} layer
+ * @returns {number}
+ */
+declare function CommonDrawResolveLayerOpacity(item: Item, layer: AssetLayer): number;
+/**
  * Resolves a layer's transformations (set on the layering screen), combining the item's and the layer's own.
  * @param {Item} item
  * @param {AssetLayer} layer

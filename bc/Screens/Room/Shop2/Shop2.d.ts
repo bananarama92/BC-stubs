@@ -12,9 +12,9 @@ declare const ShopDropdownState: {
 declare const Shop2Vars: VariableContainer<{
     /**
      * The item (if any) currently equipped in preview mode
-     * @type {null | Item}
+     * @type {Item[]}
      */
-    EquippedItem: null | Item;
+    EquippedItems: Item[];
     /**
      * The current page
      * @type {number}
@@ -27,7 +27,7 @@ declare const Shop2Vars: VariableContainer<{
     Push: boolean;
     /**
      * The current shop mode
-     * private
+     * @private
      * @type {ShopMode}
      */
     _Mode: ShopMode;
@@ -153,11 +153,11 @@ declare const Shop2Consts: {
     /**
      * A record mapping {@link Asset.BuyGroup} names to the asset's value and all members of the buygroup.
      * Only includes buy groups with at least 2 members.
-     * @type {Record<string, { Value: number, Assets: readonly ItemBundle[] }>}
+     * @type {Record<string, { Value: number, Assets: readonly Asset[] }>}
      */
     BuyGroups: Record<string, {
         Value: number;
-        Assets: readonly ItemBundle[];
+        Assets: readonly Asset[];
     }>;
     /**
      * A set with the group + asset names of all asset keys.
@@ -177,20 +177,20 @@ declare const Shop2Consts: {
 declare var Shop2: {
     /**
      * Populate {@link Shop2Consts.BuyGroups} with buy groups.
-     * private
+     * @private
      */
-    _PopulateBuyGroups(): void;
+    _PopulateBuyGroups: () => void;
     /**
      * Populate {@link Shop2InitVars.GroupDescriptions} with group descriptions and all corresponding group names
      * @param {readonly ShopItem[]} assets
-     * private
+     * @private
      */
-    _PopulateGroupDescriptions(assets: readonly ShopItem[]): void;
+    _PopulateGroupDescriptions: (assets: readonly ShopItem[]) => void;
     /**
      * Populate {@link Shop2Consts.Keys} and {@link Shop2Consts.Remote} with the name of all asset keys and remotes.
-     * private
+     * @private
      */
-    _PopulateKeysAndRemotes(): void;
+    _PopulateKeysAndRemotes: () => void;
     /**
      * Draw function for a single item in the shop
      * @param {number} x
@@ -199,45 +199,49 @@ declare var Shop2: {
      * @param {number} h
      * @param {number} assetIndex - The assets index within {@link Shop2Vars.CurrentAssets}
      * @extends {ScreenDrawHandler}
-     * private
+     * @private
      */
-    _AssetElementDraw(x: number, y: number, w: number, h: number, assetIndex: number): void;
+    _AssetElementDraw: (x: number, y: number, w: number, h: number, assetIndex: number) => void;
     /**
      * Click function for a single item in the shop
      * @param {PointerEvent} event
      * @param {number} assetIndex - The assets index within {@link Shop2Vars.CurrentAssets}
      * @extends {MouseEventListener}
-     * private
+     * @private
      */
-    _AssetElementClick(event: PointerEvent, assetIndex: number): void;
+    _AssetElementClick: (event: PointerEvent, assetIndex: number) => void;
     /**
      * Construct screen functions for the <=12 items displayed in the shop.
      * @returns {Record<string, ShopScreenFunctions>}
      */
-    _GenerateAssetElements(): Record<string, ShopScreenFunctions>;
+    _GenerateAssetElements: () => Record<string, ShopScreenFunctions>;
     /**
      * Filter the buy, sell and preview items in {@link Shop2Vars} based on the {@link Shop2Vars.Filters} settings,
      * clipping the current {@link Shop2Vars.Page} if required.
      * @param {boolean} clearDatalist - Whether the search bars datalist should be cleared (and thus be recomputed on a focus event)
      */
-    ApplyItemFilters(clearDatalist?: boolean): void;
+    ApplyItemFilters: (clearDatalist?: boolean) => void;
     /** Click handler for the group-selection checkboxes */
-    _SetCheckboxFilters(): void;
+    _SetCheckboxFilters: () => void;
     /**
      * Update the state of all pose-buttons, disabling or selecting them if so required.
      */
-    _UpdatePoseButtons(): void;
+    _UpdatePoseButtons: () => void;
     /**
      * @param {string} id
      */
-    _ClickDropdown(id: string): void;
-    DrawPriceRibbon(label: string, x: number, y: number, w: number, color?: string): void;
+    _ClickDropdown: (id: string) => void;
+    /**
+     * Draw a ribbon with the specified label in the top-right corner of the passed square.
+     * @type {(label: string, x: number, y: number, w: number, color?: string) => void}
+     */
+    DrawPriceRibbon: (label: string, x: number, y: number, w: number, color?: string) => void;
     /**
      * Convert the passed asset list into a list consisting of shop items
      * @param {readonly Asset[]} assets - The assets in question
      * @returns {ShopItem[]} - The shop items constructed from the passed assets
      */
-    ParseAssets(assets: readonly Asset[]): ShopItem[];
+    ParseAssets: (assets: readonly Asset[]) => ShopItem[];
     /**
      * Namespace with the individual screen function components of the shop screen
      * @type {Record<string, ShopScreenFunctions>}

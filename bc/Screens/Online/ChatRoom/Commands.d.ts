@@ -175,21 +175,21 @@ declare function CommandBuildSuggestionsContext(options: {
 }): CommandSuggestionsContext;
 declare var CommandsHelp: {
     /**
-     * private
+     * @private
      * @param {HTMLElement} help
      */
-    _Publish(help: HTMLElement): void;
+    _Publish: (help: HTMLElement) => void;
     /**
      * @param {string} id
      */
-    _BuildDelete(id: string): HTMLButtonElement;
+    _BuildDelete: (id: string) => HTMLButtonElement;
     /**
      *
      * @param {string} id
      * @param {boolean} expanded
      * @returns {HTMLButtonElement}
      */
-    _BuildToggle(id: string, expanded: boolean): HTMLButtonElement;
+    _BuildToggle: (id: string, expanded: boolean) => HTMLButtonElement;
     /**
      *
      * @param {ICommand} command
@@ -223,14 +223,14 @@ declare var CommandsHelp: {
      * @param {Optional<ICommand, 'Action'>[]} commands - list of commands
      * @param {CommandHelpOptions} [options] - if message about message escaping should be shown
      */
-    ShowFor(commands: Optional<ICommand, 'Action'>[], options?: CommandHelpOptions): HTMLDivElement;
+    ShowFor: (commands: Optional<ICommand, 'Action'>[], options?: CommandHelpOptions) => HTMLDivElement;
     /**
      * Prints out the help for commands with tags that include `low`
      * @param {string} low - lower case search keyword for tags
      * @returns {void} - Nothing
      */
-    ShowForPartial(low: string): void;
-    Complete(): void;
+    ShowForPartial: (low: string) => void;
+    Complete: () => void;
 };
 declare var CommandsChangelog: {
     /**
@@ -240,7 +240,7 @@ declare var CommandsChangelog: {
      * @param {string | null} stopID - The ID of the element representing the interval's end.
      * If not provided, use the first element matching the tag name of the `startID` element instead.
      */
-    _FilterContent(root: Element, startID: string, stopID?: string | null): void;
+    _FilterContent: (root: Element, startID: string, stopID?: string | null) => void;
     /**
      * Construct a button for all `h1` buttons for deleting the changelog in question.
      * @param {string} id
@@ -248,7 +248,7 @@ declare var CommandsChangelog: {
      * @param {number} level
      * @returns {HTMLButtonElement}
      */
-    _GetH1Button(id: string, header: HTMLHeadingElement, level: number): HTMLButtonElement;
+    _GetH1Button: (id: string, header: HTMLHeadingElement, level: number) => HTMLButtonElement;
     /**
      * Construct a button for all `hn` buttons (with `n > 1`) for collapsing their respective section sibblings.
      * @param {string} id
@@ -256,7 +256,7 @@ declare var CommandsChangelog: {
      * @param {number} level
      * @returns {HTMLButtonElement}
      */
-    _GetHNButton(id: string, header: HTMLHeadingElement, level: number): HTMLButtonElement;
+    _GetHNButton: (id: string, header: HTMLHeadingElement, level: number) => HTMLButtonElement;
     /**
      * Ensure that all elements at the passed header level get a companion button, and ensure they and their respective contents are nested together in a `<section>`.
      * @param {Element} root
@@ -265,22 +265,22 @@ declare var CommandsChangelog: {
      * @param {number} headerLevel
      * @param {null | string} headerPrefix
      */
-    _ParseHeader(root: Element, id: string, href: string, headerLevel: number, headerPrefix?: null | string): void;
+    _ParseHeader: (root: Element, id: string, href: string, headerLevel: number, headerPrefix?: null | string) => void;
     /**
      * Ensure that all `<img>` elements can be clicked, opening their image in a new tab.
      * @param {Element} root
      */
-    _ParseImg(root: Element): void;
+    _ParseImg: (root: Element) => void;
     /**
      * Ensure that all `<a>` elements open their links in a new tab.
      * @param {Element} root
      */
-    _ParseA(root: Element): void;
+    _ParseA: (root: Element) => void;
     /**
      * Set all translation-sensitive text in the changelog.
      * @param {Element} changelog
      */
-    _SetTranslationText(changelog: Element): void;
+    _SetTranslationText: (changelog: Element) => void;
     /**
      * Construct a changelog from the passed stringified HTML (constructed via _e.g._ the [marked](https://www.npmjs.com/package/marked) package).
      *
@@ -296,12 +296,12 @@ declare var CommandsChangelog: {
      * @param {null | string} [options.stopID] - The header ID of the final to-be included segment within the changelog; defaults to `options.startID` if unspecified
      * @returns {HTMLDivElement} - The newly created changelog
      */
-    Parse(innerHTML: string, options?: {
+    Parse: (innerHTML: string, options?: {
         id?: null | string;
         href?: null | string;
         startID?: null | string;
         stopID?: null | string;
-    }): HTMLDivElement;
+    }) => HTMLDivElement;
     /**
      * Construct a changelog from the passed stringified HTML and publish it to the chat room chatlog.
      *
@@ -327,12 +327,12 @@ declare var CommandsChangelog: {
 declare var CommandsModsList: {
     /**
      * @readonly
-     * private
+     * @private
      */
     _RemoteTimeoutMs: number;
     /**
      * @type {null | CommandsModListRequest}
-     * private
+     * @private
      */
     _ActiveRemoteRequest: null | CommandsModListRequest;
     ShowLocal(): void;
