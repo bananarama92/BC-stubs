@@ -911,7 +911,7 @@ declare function CommonStringPartitionReplace<T>(string: string, replacers: Reco
  * @param S The string to escape.
  * @returns A new string that can be safely used as a literal pattern for the {@link RegExp} constructor.
  */
-declare var CommonRegEscape: Function;
+declare var CommonRegEscape: (S: string) => string;
 /**
  *
  * @param {RoomName} screen

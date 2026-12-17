@@ -627,7 +627,7 @@ declare var ChatRoomSep: {
      */
     Create: (appendChat?: boolean) => HTMLDivElement;
     /**
-     * Return a {@link HTMLElement.innerHTML} representation of the separators room name
+     * Return a {@link HTMLElement.children} representation of the separators room name
      * @param {HTMLDivElement} roomSep - The chat room separator
      * @returns {(string | HTMLElement)[]}
      */
@@ -963,9 +963,9 @@ declare function ChatRoomMouseWheel(event: WheelEvent): void;
 declare function ChatRoomClick(event: PointerEvent): void;
 /**
  * Copy a chat message's text to the clipboard.
- * @param {HTMLElement | null} messageElement
+ * @param {Element | null} messageElement
  */
-declare function ChatRoomCopyMessageText(messageElement: HTMLElement | null): void;
+declare function ChatRoomCopyMessageText(messageElement: Element | null): void;
 /**
  * Right-click on a message in the chat log.
  * @param {PointerEvent} event

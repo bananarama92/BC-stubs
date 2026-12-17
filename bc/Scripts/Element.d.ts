@@ -12,14 +12,6 @@ declare var ElementGenerateID: () => string;
  */
 declare function ElementValue(elementOrId: ElementHelp.ElementOrId, Value?: string): string;
 /**
- * Handles the content of a HTML element. It sets the content of the element when the Content parameter is provided or it returns the value when the parameter is omitted
- * @param {ElementHelp.ElementOrId} elementOrId - The id of the element for which we want to get/set the value.
- * @param {string} [Content] - The content/inner HTML to give to the element (if applicable)
- * @returns {string} - The content of the element (When no Content parameter was passed to the function)
- * @deprecated Use {@link ElementClearContents} or {@link ElementCreate} instead.
- */
-declare function ElementContent(elementOrId: ElementHelp.ElementOrId, Content?: string): string;
-/**
  * Clears the contents of an HTML element
  * @param {ElementHelp.ElementOrId} elementOrId - The id of the element for which we want to clear the contents.
  */
@@ -31,9 +23,10 @@ declare function ElementCreate(options: HTMLOptionsUnion): HTMLElement;
 /**
  * Convert the list of passed HTML option children into a list of nodes and/or string
  * @param {HTMLOptions<any>["children"]} children
+ * @param {boolean} [warnInnerHTML]
  * @returns {(string | Node)[]}
  */
-declare function ElementParseChildren(children: HTMLOptions<any>["children"]): (string | Node)[];
+declare function ElementParseChildren(children: HTMLOptions<any>["children"], warnInnerHTML?: boolean): (string | Node)[];
 /**
  * Create a reusable animated loader element.
  * @param {"dots" | "circle"} [variant] - Visual style of loader
@@ -985,11 +978,11 @@ declare var ElementSearchQuery: {
      * @param {string} textContent
      * @param {RegExp} pattern
      * @param {ElementSearchQuery.Options} options
-     * @returns {{ match: boolean, innerHTML: string }}
+     * @returns {{ match: boolean, children: (string | Node)[] }}
      */
-    _getInnerHTML: (textContent: string, pattern: RegExp, options: ElementSearchQuery.Options) => {
+    _getChildren: (textContent: string, pattern: RegExp, options: ElementSearchQuery.Options) => {
         match: boolean;
-        innerHTML: string;
+        children: (string | Node)[];
     };
 };
 /**

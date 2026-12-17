@@ -166,8 +166,21 @@ type HTMLOptions<T extends keyof HTMLElementTagNameMap> = {
 	classList?: readonly (null | undefined | string)[];
 	/** Any to-be added child elements. */
 	children?: readonly (null | undefined | string | Node | HTMLOptionsUnion)[];
-	/** The {@link HTMLElement.innerHTML} of the element; will be assigned before appending children */
+	/**
+	 * The {@link HTMLElement.innerHTML} of the element; will be assigned before appending children.
+	 *
+	 * WARNING: `innerHTML` setting is prone to XSS attacks and is generally ill advised.
+	 * @deprecated
+	 */
 	innerHTML?: string;
+	/**
+	 * Whether to issue a warning when assigning {@link innerHTML}.
+	 *
+	 * WARNING: `innerHTML` setting is prone to XSS attacks and is generally ill advised.
+	 * @default
+	 * true
+	 */
+	warnInnerHTML?: boolean;
 };
 
 interface HTMLElementEventMap {
