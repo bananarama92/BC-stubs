@@ -43,7 +43,7 @@ declare namespace ContextualMenu {
 
 	interface ContextMap {
 		character: { character: OnlineCharacter };
-		chatMessage: { messageElement: HTMLElement; msgId: string | null };
+		chatMessage: { messageElement: Element | null; msgId: string | null };
 	}
 
 	type ContextKey = Extract<keyof ContextMap, string>;
